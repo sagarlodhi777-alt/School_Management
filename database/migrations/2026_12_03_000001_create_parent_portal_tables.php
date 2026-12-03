@@ -70,7 +70,7 @@ return new class extends Migration
             $table->timestamp('read_at');
             $table->timestamps();
 
-            $table->unique(['parent_id', 'school_notification_id']);
+            $table->unique(['parent_id', 'school_notification_id'], 'parent_notif_reads_unique');
         });
 
         Schema::create('parent_teacher_messages', function (Blueprint $table) {
