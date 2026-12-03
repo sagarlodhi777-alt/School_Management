@@ -55,6 +55,7 @@ const NAV_GROUPS = [
         label: 'People Management',
         items: [
             { label: 'Students', href: '/admin/students', icon: Users },
+            { label: 'Parents & Guardians', href: '/admin/parents', icon: Users },
             { label: 'Teachers', href: '/admin/teachers', icon: UserCheck },
         ],
     },
@@ -77,6 +78,7 @@ const NAV_GROUPS = [
         label: 'Attendance',
         items: [
             { label: 'Student Attendance', href: '/admin/attendance/students', icon: ClipboardCheck },
+            { label: 'Student Leave Requests', href: '/admin/leave-requests', icon: CalendarRange },
             { label: 'Teacher Attendance', href: '/admin/attendance/teachers', icon: UserCheck },
             { label: 'Attendance Reports', href: '/admin/attendance/reports', icon: BarChart3 },
         ],

@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\LibraryCirculationController;
 use App\Http\Controllers\Admin\LibraryDashboardController;
 use App\Http\Controllers\Admin\NotificationCenterController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\ParentController as AdminParentController;
 use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\ReportCenterController;
@@ -74,6 +75,7 @@ use App\Http\Controllers\Teacher\HomeworkController as TeacherHomeworkController
 use App\Http\Controllers\Teacher\LibraryController as TeacherLibraryController;
 use App\Http\Controllers\Teacher\MyClassController;
 use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
+use App\Http\Controllers\Teacher\ParentMessageController as TeacherParentMessageController;
 use App\Http\Controllers\Teacher\StaffPortalController as TeacherStaffPortalController;
 use App\Http\Controllers\Teacher\TimetableController as TeacherTimetableController;
 use Illuminate\Support\Facades\Route;
@@ -398,7 +400,11 @@ Route::prefix('teacher')->name('teacher.')->middleware('auth.teacher')->group(fu
     });
 
     Route::get('/notifications', [TeacherNotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/leave-requests', [LeaveReviewController::class, 'indexForTeacher'])->name('leave-requests.index');
+    Route::get('/leave-requests/{leaveRequest}/attachment', [LeaveReviewController::class, 'downloadAttachment'])->name('leave-requests.attachment');
     Route::post('/leave-requests/{leaveRequest}/review', [LeaveReviewController::class, 'reviewByTeacher'])->name('leave-requests.review');
+    Route::get('/parent-messages', [TeacherParentMessageController::class, 'index'])->name('parent-messages.index');
+    Route::post('/parent-messages/{message}/reply', [TeacherParentMessageController::class, 'reply'])->name('parent-messages.reply');
     Route::get('/my-hr', [TeacherStaffPortalController::class, 'index'])->name('my-hr.index');
     Route::post('/my-hr/leaves', [TeacherStaffPortalController::class, 'applyLeave'])->name('my-hr.leaves.apply');
     Route::get('/my-hr/payroll/{payroll}/slip', [TeacherStaffPortalController::class, 'salarySlip'])->name('my-hr.payroll.slip');
@@ -427,9 +433,17 @@ Route::prefix('student')->name('student.')->middleware('auth.student')->group(fu
     Route::post('/library/reservations/{reservation}/cancel', [StudentLibraryController::class, 'cancelReservation'])->name('library.cancel');
 });
 
-Route::post('/admin/leave-requests/{leaveRequest}/review', [LeaveReviewController::class, 'reviewByAdmin'])
-    ->middleware('auth.admin')
-    ->name('admin.leave-requests.review');
+Route::middleware('auth.admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/leave-requests', [LeaveReviewController::class, 'indexForAdmin'])->name('leave-requests.index');
+    Route::get('/leave-requests/{leaveRequest}/attachment', [LeaveReviewController::class, 'downloadAttachment'])->name('leave-requests.attachment');
+    Route::post('/leave-requests/{leaveRequest}/review', [LeaveReviewController::class, 'reviewByAdmin'])->name('leave-requests.review');
+
+    Route::get('/parents', [AdminParentController::class, 'index'])->name('parents.index');
+    Route::post('/parents', [AdminParentController::class, 'store'])->name('parents.store');
+    Route::post('/parents/{parent}/link-student', [AdminParentController::class, 'linkStudent'])->name('parents.link');
+    Route::delete('/parents/{parent}/unlink-student/{student}', [AdminParentController::class, 'unlinkStudent'])->name('parents.unlink');
+    Route::post('/parents/{parent}/toggle-status', [AdminParentController::class, 'toggleStatus'])->name('parents.toggle-status');
+});
 
 Route::prefix('parent')->name('parent.')->middleware('auth.parent')->group(function () {
     Route::get('/children', [ParentChildController::class, 'index'])->name('children.index');

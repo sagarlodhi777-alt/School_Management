@@ -63,12 +63,19 @@ export default function ParentLogin({ status }) {
         <>
             <Head title="Parent Portal Login" />
             <div className="relative min-h-screen overflow-hidden bg-[#070B19] text-white flex items-center justify-center p-4 sm:p-6">
+                {/* Soft Blurred Guardian Background */}
+                <div
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 blur-[2px] scale-105"
+                    style={{ backgroundImage: "url('/images/parent-guardian.jpg')" }}
+                />
+                <div className="pointer-events-none absolute inset-0 bg-[#070B19]/60" />
+
                 <GoldenAmbientCanvas />
 
                 <div className="relative z-10 w-full max-w-5xl rounded-[28px] border border-amber-400/20 bg-slate-950/75 backdrop-blur-xl shadow-2xl overflow-hidden grid lg:grid-cols-12">
                     {/* Left Brand Column */}
-                    <div className="lg:col-span-5 bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#1E293B] p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-amber-400/15">
-                        <div>
+                    <div className="lg:col-span-5 bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#1E293B] flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-amber-400/15 overflow-hidden">
+                        <div className="px-8 pt-8 sm:px-10 sm:pt-9 pb-2">
                             <Link
                                 href="/"
                                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300/80 hover:text-amber-300 transition-colors"
@@ -77,7 +84,7 @@ export default function ParentLogin({ status }) {
                                 <span>All Portals</span>
                             </Link>
 
-                            <div className="mt-8 flex items-center gap-3">
+                            <div className="mt-6 flex items-center gap-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/25">
                                     <Users className="h-6 w-6" />
                                 </div>
@@ -90,15 +97,36 @@ export default function ParentLogin({ status }) {
                                 </div>
                             </div>
 
-                            <h1 className="mt-8 text-2xl sm:text-3xl font-bold leading-tight text-white">
+                            <h1 className="mt-6 text-2xl sm:text-[26px] font-bold leading-tight text-white">
                                 Stay connected with your child&apos;s academic journey.
                             </h1>
-                            <p className="mt-3 text-sm text-slate-300/80 leading-relaxed">
+                            <p className="mt-2.5 text-xs sm:text-sm text-slate-300/80 leading-relaxed">
                                 Access attendance, published report cards, homework updates, fee receipts, and teacher communications in one secure workspace.
                             </p>
                         </div>
 
-                        <div className="mt-8 space-y-3">
+                        {/* Middle Guardian Image with Seamless Mask & Midnight Navy/Gold Color Mix */}
+                        <div className="relative z-10 my-1">
+                            <div
+                                className="relative h-48 w-full overflow-hidden"
+                                style={{
+                                    maskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                    WebkitMaskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                }}
+                            >
+                                <img
+                                    src="/images/parent-guardian.jpg"
+                                    alt="SchoolOS Parent & Guardian Portal"
+                                    className="h-full w-full object-cover object-top scale-105 opacity-90"
+                                />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0B1120]/75 via-amber-500/15 to-[#1E293B]/60 mix-blend-multiply" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1120]/80 via-transparent to-[#0B1120]/80" />
+                            </div>
+                        </div>
+
+                        <div className="px-8 pb-8 sm:px-10 sm:pb-9 space-y-2.5">
                             {PORTAL_HIGHLIGHTS.map((item) => {
                                 const Icon = item.icon;
                                 return (
@@ -112,17 +140,20 @@ export default function ParentLogin({ status }) {
                     </div>
 
                     {/* Right Login Form */}
-                    <div className="lg:col-span-7 bg-white text-slate-900 p-8 sm:p-10 flex flex-col justify-center">
-                        <div className="max-w-md w-full mx-auto">
-                            <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
-                                Guardian Access
-                            </span>
-                            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-                                Sign in to Parent Portal
-                            </h2>
-                            <p className="mt-1 text-sm text-slate-500">
-                                Enter your registered parent account credentials.
-                            </p>
+                    <div className="lg:col-span-7 bg-[#F8F7F2] text-slate-900 p-6 sm:p-10 flex flex-col justify-center">
+                        <div className="relative max-w-md w-full mx-auto rounded-[20px] border border-stone-200/90 bg-white p-6 sm:p-8 shadow-[0_12px_36px_-10px_rgba(15,23,42,0.1)] overflow-hidden">
+                            <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600" />
+                            <div className="text-center pt-1">
+                                <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                                    Guardian Access
+                                </span>
+                                <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+                                    Sign in to Parent Portal
+                                </h2>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Enter your registered parent account credentials.
+                                </p>
+                            </div>
 
                             {(status || flash?.status) && (
                                 <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">

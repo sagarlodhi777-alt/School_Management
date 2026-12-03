@@ -14,6 +14,7 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    MessageSquare,
     Users,
     X,
 } from 'lucide-react';
@@ -23,6 +24,8 @@ const NAV_ITEMS = [
     { label: 'My Classes & Students', href: '/teacher/classes', icon: Users },
     { label: 'My Timetable', href: '/teacher/timetable', icon: Calendar },
     { label: 'Attendance', href: '/teacher/attendance', icon: ClipboardCheck },
+    { label: 'Student Leaves', href: '/teacher/leave-requests', icon: ClipboardCheck },
+    { label: 'Parent Messages', href: '/teacher/parent-messages', icon: MessageSquare },
     { label: 'Homework', href: '/teacher/homework', icon: BookOpen },
     { label: 'Examinations', href: '/teacher/exams', icon: Award },
     { label: 'My HR & Payslips', href: '/teacher/my-hr', icon: ClipboardCheck },
