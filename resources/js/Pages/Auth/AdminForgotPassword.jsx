@@ -29,7 +29,7 @@ export default function AdminForgotPassword() {
 
     return (
         <AdminAuthShell
-            headTitle="Admin Forgot Password - DEV DRISHTI MAHAVIDYALAYA"
+            headTitle="Admin Forgot Password - SchoolOS"
             heading="Forgot Password"
             subtitle="Enter your registered email to receive a password reset link"
         >

@@ -61,10 +61,8 @@ export default function AdminAuthShell({ headTitle, heading, subtitle, children 
                                 <div className="h-12 w-px bg-white/30" />
 
                                 <div>
-                                    <p className="text-[15px] font-extrabold tracking-wide leading-tight text-white">
-                                        DEV DRISHTI
-                                        <br />
-                                        MAHAVIDYALAYA
+                                    <p className="text-[18px] font-extrabold tracking-tight leading-tight text-white">
+                                        SchoolOS
                                     </p>
                                     <p className="mt-1 text-xs italic text-blue-100/90 tracking-wide">
                                         Learn • Lead • Grow
@@ -85,18 +83,25 @@ export default function AdminAuthShell({ headTitle, heading, subtitle, children 
                         </div>
 
                         {/* Middle/Lower School Building Image */}
-                        <div className="relative z-10 mt-2">
-                            <div className="relative h-44 sm:h-48 w-full overflow-hidden">
+                        <div className="relative z-10 -mt-2">
+                            <div
+                                className="relative h-48 sm:h-52 w-full overflow-hidden"
+                                style={{
+                                    maskImage: 'linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%)',
+                                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%)',
+                                }}
+                            >
                                 <img
                                     src="/images/school-campus.jpg"
-                                    alt="Dev Drishti Mahavidyalaya Campus"
-                                    className="h-full w-full object-cover object-center"
+                                    alt="SchoolOS Campus"
+                                    className="h-full w-full object-cover object-center scale-105 opacity-90"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-b from-[#042357] via-transparent to-[#001D4D]" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#001D4D]/70 via-[#042357]/25 to-[#062B66]/50 mix-blend-multiply" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#001D4D]/75 via-transparent to-[#001D4D]/75" />
                             </div>
 
                             {/* Bottom Feature Points */}
-                            <div className="relative bg-gradient-to-t from-[#001D4D] via-[#032154] to-[#032154]/90 px-7 pt-3 pb-6 space-y-2.5">
+                            <div className="relative -mt-4 px-7 pt-3 pb-6 space-y-2.5">
                                 <div className="flex items-center gap-3 text-xs sm:text-[13px] font-medium text-white">
                                     <span className="h-6 w-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
                                         <GraduationCap className="h-3.5 w-3.5 text-white" />
@@ -161,7 +166,7 @@ export default function AdminAuthShell({ headTitle, heading, subtitle, children 
                                 <span className="h-px flex-1 bg-slate-200" />
                             </div>
                             <p className="mt-1.5 text-center text-xs font-extrabold tracking-wide text-[#062B66]">
-                                DEV DRISHTI MAHAVIDYALAYA
+                                SchoolOS
                             </p>
                         </div>
                     </div>

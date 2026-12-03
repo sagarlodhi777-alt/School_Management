@@ -1,102 +1,195 @@
+import { Award, Calendar, CheckCircle2, XCircle } from 'lucide-react';
 import StudentLayout from '../../Layouts/StudentLayout';
 import StatusBadge from '../../Components/UI/StatusBadge';
+import StudentEmptyState from '../../Components/Student/StudentEmptyState';
 
-export default function StudentExams({ schedules, publishedResults, enrolled }) {
+export default function StudentExams({ schedules = [], publishedResults = [], enrolled }) {
     return (
-        <StudentLayout title="Examinations & Results" subtitle="View your upcoming exam schedule and published results">
+        <StudentLayout
+            title="Examinations & Results"
+            subtitle="View your upcoming exam schedule and published results"
+        >
             {!enrolled ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                    You are not currently enrolled in a class/section.
-                </div>
+                <StudentEmptyState
+                    icon={Award}
+                    title="You are not currently enrolled in a class/section."
+                    description="Once enrolled, your examination schedule and published results will appear here."
+                />
             ) : (
                 <>
-                    <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                        <div className="px-5 py-4 border-b border-slate-200">
-                            <h2 className="text-sm font-bold text-slate-900">Exam Schedule</h2>
+                    {/* Exam Schedule */}
+                    <section className="rounded-[20px] border border-stone-200/80 bg-white shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] overflow-hidden animate-erp-fade-up">
+                        <div className="px-5 sm:px-6 py-4 border-b border-stone-100 flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 border border-[#D4AF37]/30 text-[#A67C00]">
+                                <Calendar className="h-4 w-4" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-[#1F2937]">Exam Schedule</h2>
+                                <p className="text-xs text-[#6B7280]">Upcoming &amp; scheduled assessments</p>
+                            </div>
                         </div>
+
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] border-b border-stone-200/80">
                                     <tr>
-                                        <th className="px-5 py-3.5">Examination</th>
-                                        <th className="px-5 py-3.5">Subject</th>
-                                        <th className="px-5 py-3.5">Date</th>
-                                        <th className="px-5 py-3.5">Pass / Full Marks</th>
+                                        <th className="px-5 sm:px-6 py-3.5">Examination</th>
+                                        <th className="px-5 sm:px-6 py-3.5">Subject</th>
+                                        <th className="px-5 sm:px-6 py-3.5">Date</th>
+                                        <th className="px-5 sm:px-6 py-3.5">Pass / Full Marks</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-stone-100">
                                     {schedules.length === 0 ? (
-                                        <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-500">No exam schedules published yet.</td></tr>
+                                        <tr>
+                                            <td colSpan={4} className="p-6">
+                                                <StudentEmptyState
+                                                    icon={Calendar}
+                                                    title="No exam schedules published yet."
+                                                />
+                                            </td>
+                                        </tr>
                                     ) : (
                                         schedules.map((sch) => (
-                                            <tr key={sch.id}>
-                                                <td className="px-5 py-3 font-semibold text-slate-900">{sch.examination?.name}</td>
-                                                <td className="px-5 py-3 text-slate-700">{sch.subject?.name}</td>
-                                                <td className="px-5 py-3 text-slate-600">{sch.exam_date}</td>
-                                                <td className="px-5 py-3 text-slate-600">{sch.pass_marks} / {sch.full_marks}</td>
+                                            <tr
+                                                key={sch.id}
+                                                className="hover:bg-amber-50/25 transition-colors"
+                                            >
+                                                <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937]">
+                                                    {sch.examination?.name}
+                                                </td>
+                                                <td className="px-5 sm:px-6 py-3.5 text-[#1F2937]">
+                                                    <span className="inline-flex items-center rounded-lg border border-[#D4AF37]/30 bg-amber-50/70 px-2.5 py-0.5 text-xs font-semibold text-[#A67C00]">
+                                                        {sch.subject?.name}
+                                                    </span>
+                                                </td>
+                                                <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] whitespace-nowrap">
+                                                    {sch.exam_date}
+                                                </td>
+                                                <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] font-medium tabular-nums">
+                                                    {sch.pass_marks} / {sch.full_marks}
+                                                </td>
                                             </tr>
                                         ))
                                     )}
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="space-y-4">
-                        <h2 className="text-base font-bold text-slate-900">Published Results</h2>
-                        {publishedResults.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-                                No examination results have been published yet.
+                    {/* Published Results */}
+                    <section
+                        style={{ animationDelay: '100ms' }}
+                        className="space-y-4 animate-erp-fade-up"
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#111827] text-[#F5C451]">
+                                <Award className="h-4 w-4" />
                             </div>
+                            <h2 className="text-base font-bold text-[#1F2937]">Published Results</h2>
+                        </div>
+
+                        {publishedResults.length === 0 ? (
+                            <StudentEmptyState
+                                icon={Award}
+                                title="No examination results have been published yet."
+                                description="Once your exam marks are approved and results are published, your report cards will appear here."
+                            />
                         ) : (
                             publishedResults.map((exam) => (
-                                <div key={exam.id} className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                                    <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                                <div
+                                    key={exam.id}
+                                    className="rounded-[20px] border border-stone-200/80 bg-white shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] overflow-hidden"
+                                >
+                                    <div className="px-5 sm:px-6 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 bg-stone-50/40">
                                         <div>
-                                            <h3 className="font-bold text-slate-900">{exam.name}</h3>
-                                            <p className="text-xs text-slate-500">{exam.category?.name}</p>
+                                            <h3 className="text-base font-bold text-[#1F2937]">{exam.name}</h3>
+                                            {exam.category?.name && (
+                                                <p className="text-xs text-[#6B7280] mt-0.5">
+                                                    {exam.category.name}
+                                                </p>
+                                            )}
                                         </div>
                                         <StatusBadge status="published" />
                                     </div>
-                                    <table className="w-full text-left text-sm">
-                                        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                                            <tr>
-                                                <th className="px-5 py-3">Subject</th>
-                                                <th className="px-5 py-3">Marks Obtained</th>
-                                                <th className="px-5 py-3">Full Marks</th>
-                                                <th className="px-5 py-3">Grade</th>
-                                                <th className="px-5 py-3">Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
-                                            {exam.schedules.map((sch) => {
-                                                const mark = sch.marks?.[0];
-                                                const passed = mark && !mark.is_absent && Number(mark.marks_obtained) >= Number(sch.pass_marks);
-                                                return (
-                                                    <tr key={sch.id}>
-                                                        <td className="px-5 py-3 font-medium text-slate-900">{sch.subject?.name}</td>
-                                                        <td className="px-5 py-3 font-semibold text-slate-900">{mark ? (mark.is_absent ? 'Absent' : mark.marks_obtained) : '—'}</td>
-                                                        <td className="px-5 py-3 text-slate-600">{sch.full_marks}</td>
-                                                        <td className="px-5 py-3 font-bold text-emerald-700">{mark?.grade || '—'}</td>
-                                                        <td className="px-5 py-3">
-                                                            {mark ? (
-                                                                <span className={`text-xs font-bold ${passed ? 'text-emerald-700' : 'text-rose-700'}`}>
-                                                                    {passed ? 'Pass' : 'Fail'}
-                                                                </span>
-                                                            ) : '—'}
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
+
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] border-b border-stone-200/80">
+                                                <tr>
+                                                    <th className="px-5 sm:px-6 py-3">Subject</th>
+                                                    <th className="px-5 sm:px-6 py-3">Marks Obtained</th>
+                                                    <th className="px-5 sm:px-6 py-3">Full Marks</th>
+                                                    <th className="px-5 sm:px-6 py-3">Grade</th>
+                                                    <th className="px-5 sm:px-6 py-3">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-stone-100">
+                                                {exam.schedules.map((sch) => {
+                                                    const mark = sch.marks?.[0];
+                                                    const passed =
+                                                        mark &&
+                                                        !mark.is_absent &&
+                                                        Number(mark.marks_obtained) >= Number(sch.pass_marks);
+                                                    return (
+                                                        <tr
+                                                            key={sch.id}
+                                                            className="hover:bg-amber-50/20 transition-colors"
+                                                        >
+                                                            <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937]">
+                                                                {sch.subject?.name}
+                                                            </td>
+                                                            <td className="px-5 sm:px-6 py-3.5 font-bold text-[#1F2937] tabular-nums">
+                                                                {mark
+                                                                    ? mark.is_absent
+                                                                        ? 'Absent'
+                                                                        : mark.marks_obtained
+                                                                    : '—'}
+                                                            </td>
+                                                            <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] tabular-nums">
+                                                                {sch.full_marks}
+                                                            </td>
+                                                            <td className="px-5 sm:px-6 py-3.5">
+                                                                {mark?.grade ? (
+                                                                    <span className="inline-flex items-center rounded-lg border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-[#A67C00]">
+                                                                        {mark.grade}
+                                                                    </span>
+                                                                ) : (
+                                                                    '—'
+                                                                )}
+                                                            </td>
+                                                            <td className="px-5 sm:px-6 py-3.5">
+                                                                {mark ? (
+                                                                    <span
+                                                                        className={`inline-flex items-center gap-1 text-xs font-bold ${
+                                                                            passed
+                                                                                ? 'text-[#10B981]'
+                                                                                : 'text-[#E11D48]'
+                                                                        }`}
+                                                                    >
+                                                                        {passed ? (
+                                                                            <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                        ) : (
+                                                                            <XCircle className="h-3.5 w-3.5" />
+                                                                        )}
+                                                                        <span>{passed ? 'Pass' : 'Fail'}</span>
+                                                                    </span>
+                                                                ) : (
+                                                                    '—'
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             ))
                         )}
-                    </div>
+                    </section>
                 </>
             )}
         </StudentLayout>
     );
 }
-

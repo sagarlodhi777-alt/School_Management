@@ -43,7 +43,7 @@ export default function TeacherLogin() {
 
     return (
         <TeacherAuthShell
-            headTitle="Teacher Panel Login - DEV DRISHTI MAHAVIDYALAYA"
+            headTitle="Teacher Panel Login - SchoolOS"
             headingLeft="Teacher"
             headingRight="Panel"
             subtitle="Sign in to your account to continue."
@@ -66,9 +66,9 @@ export default function TeacherLogin() {
                 <div>
                     <label
                         htmlFor="email"
-                        className="flex items-center gap-2 text-sm font-bold text-[#18332B] mb-2"
+                        className="flex items-center gap-2 text-sm font-bold text-[#17152B] mb-2"
                     >
-                        <Mail className="h-4 w-4 text-[#008C55]" />
+                        <Mail className="h-4 w-4 text-[#7C3AED]" />
                         <span>Email Address</span>
                     </label>
                     <div className="relative">
@@ -86,10 +86,10 @@ export default function TeacherLogin() {
                                 }
                             }}
                             placeholder="Enter your email address"
-                            className={`w-full rounded-xl border bg-[#F5F9F7] pl-10 pr-4 py-3 text-sm text-[#18332B] placeholder-slate-400 outline-none transition focus:bg-white focus:ring-4 ${
+                            className={`w-full rounded-xl border bg-[#F6F5FC]/70 pl-10 pr-4 py-3 text-sm text-[#17152B] placeholder-slate-400 outline-none transition focus:bg-white focus:ring-4 ${
                                 emailError
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200 focus:border-[#008C55] focus:ring-[#008C55]/15'
+                                    : 'border-slate-200 focus:border-[#7C3AED] focus:ring-[#7C3AED]/15'
                             }`}
                         />
                     </div>
@@ -101,9 +101,9 @@ export default function TeacherLogin() {
                 <div>
                     <label
                         htmlFor="password"
-                        className="flex items-center gap-2 text-sm font-bold text-[#18332B] mb-2"
+                        className="flex items-center gap-2 text-sm font-bold text-[#17152B] mb-2"
                     >
-                        <Lock className="h-4 w-4 text-[#004D35]" />
+                        <Lock className="h-4 w-4 text-[#6366F1]" />
                         <span>Password</span>
                     </label>
                     <div className="relative">
@@ -120,17 +120,17 @@ export default function TeacherLogin() {
                                 }
                             }}
                             placeholder="Enter your password"
-                            className={`w-full rounded-xl border bg-[#F5F9F7] pl-10 pr-11 py-3 text-sm text-[#18332B] placeholder-slate-400 outline-none transition focus:bg-white focus:ring-4 ${
+                            className={`w-full rounded-xl border bg-[#F6F5FC]/70 pl-10 pr-11 py-3 text-sm text-[#17152B] placeholder-slate-400 outline-none transition focus:bg-white focus:ring-4 ${
                                 passwordError
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200 focus:border-[#008C55] focus:ring-[#008C55]/15'
+                                    : 'border-slate-200 focus:border-[#7C3AED] focus:ring-[#7C3AED]/15'
                             }`}
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#004D35] transition p-1"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#7C3AED] transition p-1"
                         >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -146,14 +146,14 @@ export default function TeacherLogin() {
                             type="checkbox"
                             checked={data.remember}
                             onChange={(e) => setData('remember', e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#008C55] focus:ring-[#008C55]"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#7C3AED] focus:ring-[#7C3AED]"
                         />
-                        <span className="text-sm text-slate-600">Remember me</span>
+                        <span className="text-sm text-[#6B7280]">Remember me</span>
                     </label>
 
                     <Link
                         href="/teacher/forgot-password"
-                        className="text-sm font-semibold text-[#008C55] hover:text-[#003B2D] transition"
+                        className="text-sm font-semibold text-[#7C3AED] hover:text-[#241044] transition"
                     >
                         Forgot Password?
                     </Link>
@@ -162,7 +162,7 @@ export default function TeacherLogin() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#00A86B] to-[#004D35] hover:from-[#008C55] hover:to-[#003B2D] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-900/20 transition focus:outline-none focus:ring-4 focus:ring-[#008C55]/30 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#EC4899] hover:brightness-105 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-violet-900/20 transition focus:outline-none focus:ring-4 focus:ring-[#7C3AED]/30 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {processing ? (
                         <>

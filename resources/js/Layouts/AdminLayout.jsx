@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useSidebarScroll } from '../hooks/useSidebarScroll';
 import {
@@ -92,64 +92,126 @@ const NAV_GROUPS = [
     },
 ];
 
-export default function AdminLayout({ title, subtitle, actions, children }) {
+function getActiveNavHref(currentUrl) {
+    const pathname = (currentUrl || '').split('?')[0];
+    let bestMatch = null;
+
+    for (const group of NAV_GROUPS) {
+        for (const item of group.items) {
+            const isExactOrNested =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+            if (isExactOrNested) {
+                if (!bestMatch || item.href.length > bestMatch.length) {
+                    bestMatch = item.href;
+                }
+            }
+        }
+    }
+
+    return bestMatch;
+}
+
+function getInitials(name) {
+    if (!name) return 'AD';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export default function AdminLayout({ title, subtitle, headerBadge, actions, children }) {
     const { url, props } = usePage();
     const { adminUser, flash } = props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const navRef = useSidebarScroll('admin_sidebar_scroll');
+
+    const activeHref = useMemo(() => getActiveNavHref(url), [url]);
 
     const handleLogout = (e) => {
         e.preventDefault();
         router.post('/admin/logout');
     };
 
-    const isActive = (href) => url === href || url.startsWith(`${href}?`);
-
     const SidebarContent = () => (
-        <div className="flex h-full flex-col bg-[#0b1736] text-slate-100">
-            <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-                <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-blue-600/30 border border-blue-400/30 flex items-center justify-center text-blue-200">
-                        <ShieldCheck className="h-5 w-5" />
+        <div className="relative flex h-full flex-col bg-[#0B1224] text-slate-100 select-none border-r border-white/[0.06]">
+            {/* Subtle top ambient glow */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#2563EB]/12 via-[#4F46E5]/5 to-transparent" />
+
+            {/* Brand Header */}
+            <div className="relative flex items-center justify-between px-5 py-5 border-b border-white/[0.07]">
+                <Link
+                    href="/admin/dashboard"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center gap-3 group"
+                >
+                    <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-[#2563EB] via-[#4F46E5] to-[#06B6D4] p-[1px] shadow-[0_0_20px_-4px_rgba(37,99,235,0.6)] transition-transform duration-200 group-hover:scale-105">
+                        <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-[#0B1224]/85 backdrop-blur-sm">
+                            <ShieldCheck className="h-5 w-5 text-[#06B6D4]" />
+                        </div>
                     </div>
                     <div>
-                        <p className="text-sm font-bold tracking-tight text-white">SchoolOS</p>
-                        <p className="text-[11px] font-medium text-blue-200/70">Admin Panel</p>
+                        <div className="flex items-center gap-1.5">
+                            <p className="text-[15px] font-bold tracking-tight text-white">SchoolOS</p>
+                            <span className="rounded-md bg-[#2563EB]/20 border border-[#2563EB]/30 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-300">
+                                ERP
+                            </span>
+                        </div>
+                        <p className="text-[11px] font-medium text-slate-400">Admin Console</p>
                     </div>
-                </div>
+                </Link>
                 <button
                     type="button"
                     onClick={() => setSidebarOpen(false)}
-                    className="lg:hidden rounded-lg p-1 text-slate-400 hover:text-white"
+                    aria-label="Close navigation"
+                    className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
                 >
                     <X className="h-5 w-5" />
                 </button>
             </div>
 
-            <nav ref={navRef} className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+            {/* Navigation */}
+            <nav
+                ref={navRef}
+                aria-label="Admin Navigation"
+                className="relative flex-1 overflow-y-auto sidebar-scroll px-3 py-5 space-y-6 scroll-smooth"
+            >
                 {NAV_GROUPS.map((group) => (
                     <div key={group.label}>
-                        <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-blue-200/50">
+                        <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
                             {group.label}
                         </p>
                         <div className="mt-2 space-y-1">
                             {group.items.map((item) => {
                                 const Icon = item.icon;
-                                const active = isActive(item.href);
+                                const active = activeHref === item.href;
 
                                 return (
                                     <Link
                                         key={item.href}
                                         href={item.href}
                                         onClick={() => setSidebarOpen(false)}
-                                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                                        aria-current={active ? 'page' : undefined}
+                                        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
                                             active
-                                                ? 'bg-blue-600 text-white shadow-sm shadow-blue-950/50'
-                                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                                                ? 'bg-gradient-to-r from-[#2563EB]/25 via-[#4F46E5]/15 to-transparent text-white shadow-[inset_0_0_0_1px_rgba(37,99,235,0.35),0_4px_16px_-4px_rgba(6,182,212,0.22)]'
+                                                : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
                                         }`}
                                     >
-                                        <Icon className="h-4 w-4 shrink-0" />
-                                        <span>{item.label}</span>
+                                        {/* Active left cyan/blue accent indicator */}
+                                        <span
+                                            className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full transition-all duration-200 ${
+                                                active
+                                                    ? 'bg-gradient-to-b from-[#06B6D4] to-[#2563EB] opacity-100 shadow-[0_0_10px_rgba(6,182,212,0.8)]'
+                                                    : 'opacity-0'
+                                            }`}
+                                        />
+                                        <Icon
+                                            className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
+                                                active
+                                                    ? 'text-[#06B6D4]'
+                                                    : 'text-slate-400 group-hover:text-blue-300'
+                                            }`}
+                                        />
+                                        <span className="truncate">{item.label}</span>
                                     </Link>
                                 );
                             })}
@@ -158,17 +220,23 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                 ))}
             </nav>
 
-            <div className="border-t border-white/10 p-4">
+            {/* Admin Profile & Logout */}
+            <div className="relative border-t border-white/[0.07] p-4 bg-[#080E1C]/60">
                 {adminUser && (
-                    <div className="mb-3 rounded-xl bg-white/5 px-3 py-2.5">
-                        <p className="text-xs font-semibold text-white truncate">{adminUser.name}</p>
-                        <p className="text-[11px] text-blue-200/70 truncate">{adminUser.email}</p>
+                    <div className="mb-3 flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.04] px-3 py-2.5">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563EB] to-[#4F46E5] text-xs font-bold text-white shadow-sm">
+                            {getInitials(adminUser.name)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-white truncate">{adminUser.name}</p>
+                            <p className="text-[11px] text-slate-400 truncate">{adminUser.email}</p>
+                        </div>
                     </div>
                 )}
                 <form onSubmit={handleLogout}>
                     <button
                         type="submit"
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-rose-500/15 hover:border-rose-400/30 hover:text-rose-200 transition-all duration-200 cursor-pointer"
                     >
                         <LogOut className="h-3.5 w-3.5" />
                         <span>Sign Out</span>
@@ -182,7 +250,7 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
         <>
             <Head title={title} />
 
-            <div className="min-h-screen bg-slate-50 flex">
+            <div className="min-h-screen bg-[#F5F7FC] text-[#111827] flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
                     <SidebarContent />
@@ -190,12 +258,12 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
 
                 {/* Mobile Sidebar Drawer */}
                 {sidebarOpen && (
-                    <div className="fixed inset-0 z-50 lg:hidden flex">
+                    <div className="fixed inset-0 z-50 lg:hidden flex animate-erp-fade-in">
                         <div
-                            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+                            className="fixed inset-0 bg-[#0B1224]/70 backdrop-blur-xs transition-opacity"
                             onClick={() => setSidebarOpen(false)}
                         />
-                        <div className="relative w-64 max-w-full h-full z-10">
+                        <div className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl">
                             <SidebarContent />
                         </div>
                     </div>
@@ -203,38 +271,49 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
 
                 {/* Main Content */}
                 <div className="flex-1 min-w-0 flex flex-col">
-                    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-                        <div className="px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+                    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+                        <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarOpen(true)}
-                                    className="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+                                    aria-label="Open navigation"
+                                    className="lg:hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-[#111827] transition-colors"
                                 >
                                     <Menu className="h-5 w-5" />
                                 </button>
                                 <div className="min-w-0">
-                                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">{title}</h1>
+                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#111827] truncate">
+                                        {title}
+                                    </h1>
                                     {subtitle && (
-                                        <p className="text-xs sm:text-sm text-slate-500 truncate">{subtitle}</p>
+                                        <p className="text-xs sm:text-sm text-[#64748B] truncate mt-0.5">
+                                            {subtitle}
+                                        </p>
                                     )}
                                 </div>
                             </div>
-                            {actions && <div className="shrink-0">{actions}</div>}
+
+                            {(headerBadge || actions) && (
+                                <div className="flex items-center gap-2.5 shrink-0">
+                                    {headerBadge}
+                                    {actions}
+                                </div>
+                            )}
                         </div>
                     </header>
 
-                    <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+                    <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6 animate-erp-fade-in">
                         {flash?.status && (
-                            <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                                <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />
+                            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-800 shadow-xs">
+                                <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#10B981]" />
                                 <span>{flash.status}</span>
                             </div>
                         )}
 
                         {flash?.error && (
-                            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-rose-600" />
+                            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200/80 bg-rose-50/90 px-4 py-3 text-sm text-rose-800 shadow-xs">
+                                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-[#EF4444]" />
                                 <span>{flash.error}</span>
                             </div>
                         )}
@@ -246,4 +325,3 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
         </>
     );
 }
-

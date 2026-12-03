@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Download, Send, X } from 'lucide-react';
+import { BookOpen, Calendar, Download, MessageSquare, Paperclip, Send, User, X } from 'lucide-react';
 import StudentLayout from '../../Layouts/StudentLayout';
 import StatusBadge from '../../Components/UI/StatusBadge';
+import StudentEmptyState from '../../Components/Student/StudentEmptyState';
 
-export default function StudentHomework({ homeworks, enrolled }) {
+export default function StudentHomework({ homeworks = [], enrolled }) {
     const [activeHw, setActiveHw] = useState(null);
     const { data, setData, post, processing, errors, reset } = useForm({
         submission_text: '',
@@ -33,44 +34,84 @@ export default function StudentHomework({ homeworks, enrolled }) {
     };
 
     return (
-        <StudentLayout title="My Homework" subtitle="View assigned coursework, download attachments, and submit your work">
+        <StudentLayout
+            title="My Homework"
+            subtitle="View assigned coursework, download attachments, and submit your work"
+        >
             {!enrolled ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                    You are not currently enrolled in a class/section.
-                </div>
+                <StudentEmptyState
+                    icon={BookOpen}
+                    title="You are not currently enrolled in a class/section."
+                    description="Once enrolled, your class homework assignments and submission options will appear here."
+                />
             ) : homeworks.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                    No homework assigned to your class yet.
-                </div>
+                <StudentEmptyState
+                    icon={BookOpen}
+                    title="No homework assigned to your class yet."
+                    description="New coursework and teacher assignments will be listed here when published."
+                />
             ) : (
                 <div className="space-y-4">
-                    {homeworks.map((hw) => {
+                    {homeworks.map((hw, index) => {
                         const sub = hw.submissions?.[0];
                         return (
-                            <div key={hw.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                                <div className="flex flex-wrap items-start justify-between gap-4">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                            <article
+                                key={hw.id}
+                                style={{ animationDelay: `${index * 45}ms` }}
+                                className="rounded-[20px] border border-stone-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] hover:border-[#D4AF37]/50 transition-all duration-200 animate-erp-fade-up"
+                            >
+                                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="inline-flex items-center rounded-lg border border-[#D4AF37]/35 bg-amber-50/80 px-2.5 py-0.5 text-xs font-semibold text-[#A67C00]">
                                                 {hw.subject?.name}
                                             </span>
-                                            <span className="text-xs text-slate-500">Due: {hw.submission_date}</span>
+                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7280]">
+                                                <Calendar className="h-3.5 w-3.5 text-[#D4AF37]" />
+                                                Due: <strong className="text-[#1F2937]">{hw.submission_date}</strong>
+                                            </span>
                                         </div>
-                                        <h3 className="mt-2 text-lg font-bold text-slate-900">{hw.title}</h3>
-                                        <p className="mt-1 text-sm text-slate-600 whitespace-pre-line">{hw.description}</p>
-                                        <p className="mt-2 text-xs text-slate-400">Assigned by {hw.teacher?.name || 'Teacher'} on {hw.assigned_date}</p>
+
+                                        <h3 className="mt-2.5 text-lg font-bold text-[#1F2937]">
+                                            {hw.title}
+                                        </h3>
+                                        <p className="mt-1.5 text-sm text-[#6B7280] whitespace-pre-line leading-relaxed">
+                                            {hw.description}
+                                        </p>
+                                        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-slate-400">
+                                            <User className="h-3.5 w-3.5" />
+                                            <span>
+                                                Assigned by {hw.teacher?.name || 'Teacher'} on {hw.assigned_date}
+                                            </span>
+                                        </p>
                                     </div>
 
-                                    <div className="flex flex-col items-end gap-2">
-                                        {sub ? <StatusBadge status={sub.status} /> : <StatusBadge status="pending" />}
-                                        <div className="flex items-center gap-2">
+                                    <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-start gap-2.5 shrink-0">
+                                        {sub ? (
+                                            <StatusBadge status={sub.status} />
+                                        ) : (
+                                            <StatusBadge status="pending" />
+                                        )}
+
+                                        <div className="flex flex-wrap items-center gap-2">
                                             {hw.attachment_path && (
-                                                <a href={`/student/homework/${hw.id}/attachment`} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                                    <Download className="h-3.5 w-3.5" />
+                                                <a
+                                                    href={`/student/homework/${hw.id}/attachment`}
+                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-[#1F2937] hover:bg-stone-50 hover:border-stone-300 transition-colors"
+                                                >
+                                                    <Download className="h-3.5 w-3.5 text-[#6B7280]" />
                                                     <span>Attachment</span>
                                                 </a>
                                             )}
-                                            <button type="button" onClick={() => openSubmit(hw)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#064e3b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                                            <button
+                                                type="button"
+                                                onClick={() => openSubmit(hw)}
+                                                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-[#111827] shadow-sm shadow-amber-500/20 hover:brightness-95 transition-all cursor-pointer"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(135deg, #D4AF37 0%, #F5C451 100%)',
+                                                }}
+                                            >
                                                 <Send className="h-3.5 w-3.5" />
                                                 <span>{sub ? 'Update Submission' : 'Submit Work'}</span>
                                             </button>
@@ -79,38 +120,123 @@ export default function StudentHomework({ homeworks, enrolled }) {
                                 </div>
 
                                 {sub?.teacher_remarks && (
-                                    <div className="mt-4 rounded-xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-900">
-                                        <span className="font-semibold">Teacher Feedback:</span> {sub.teacher_remarks}{' '}
-                                        {sub.marks !== null && <span className="font-bold">· Marks: {sub.marks}</span>}
+                                    <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
+                                        <MessageSquare className="h-4 w-4 mt-0.5 shrink-0 text-[#10B981]" />
+                                        <div>
+                                            <span className="font-bold">Teacher Feedback:</span>{' '}
+                                            {sub.teacher_remarks}{' '}
+                                            {sub.marks !== null && (
+                                                <span className="ml-1 inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                                                    Marks: {sub.marks}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 )}
-                            </div>
+                            </article>
                         );
                     })}
                 </div>
             )}
 
+            {/* Homework Submission Modal */}
             {activeHw && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => setActiveHw(null)} />
-                    <div className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h3 className="text-base font-bold text-slate-900">Submit: {activeHw.title}</h3>
-                            <button type="button" onClick={() => setActiveHw(null)}><X className="h-5 w-5 text-slate-400" /></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-erp-fade-in">
+                    <div
+                        className="fixed inset-0 bg-[#111827]/65 backdrop-blur-xs"
+                        onClick={() => setActiveHw(null)}
+                    />
+                    <div className="relative z-10 w-full max-w-md rounded-[20px] border border-stone-200 bg-white p-6 shadow-2xl animate-erp-fade-up">
+                        <div className="flex items-center justify-between pb-3.5 border-b border-stone-100">
+                            <div className="min-w-0 pr-2">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#A67C00]">
+                                    Homework Submission
+                                </p>
+                                <h3 className="text-base font-bold text-[#1F2937] truncate">
+                                    {activeHw.title}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveHw(null)}
+                                aria-label="Close modal"
+                                className="rounded-lg p-1.5 text-slate-400 hover:bg-stone-100 hover:text-[#1F2937] transition-colors"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
                         </div>
-                        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+
+                        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Answer / Notes</label>
-                                <textarea rows={4} value={data.submission_text} onChange={(e) => setData('submission_text', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                                {errors.submission_text && <p className="mt-1 text-xs text-rose-600">{errors.submission_text}</p>}
+                                <label
+                                    htmlFor="hw-submission-text"
+                                    className="block text-xs font-semibold text-[#1F2937] mb-1.5"
+                                >
+                                    Answer / Notes
+                                </label>
+                                <textarea
+                                    id="hw-submission-text"
+                                    rows={4}
+                                    value={data.submission_text}
+                                    onChange={(e) => setData('submission_text', e.target.value)}
+                                    placeholder="Write your homework answer or notes here..."
+                                    className="w-full rounded-xl border border-stone-200 bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#1F2937] placeholder:text-slate-400 focus:border-[#D4AF37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
+                                />
+                                {errors.submission_text && (
+                                    <p className="mt-1.5 text-xs font-medium text-[#E11D48]">
+                                        {errors.submission_text}
+                                    </p>
+                                )}
                             </div>
+
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Attachment (optional)</label>
-                                <input type="file" onChange={(e) => setData('attachment', e.target.files[0])} className="w-full text-xs text-slate-600" />
+                                <label
+                                    htmlFor="hw-attachment"
+                                    className="block text-xs font-semibold text-[#1F2937] mb-1.5"
+                                >
+                                    Attachment (optional)
+                                </label>
+                                <label
+                                    htmlFor="hw-attachment"
+                                    className="flex items-center gap-2.5 rounded-xl border border-dashed border-stone-300 bg-[#F8F7F2]/60 px-3.5 py-2.5 text-xs text-[#6B7280] hover:border-[#D4AF37] cursor-pointer transition-colors"
+                                >
+                                    <Paperclip className="h-4 w-4 text-[#D4AF37] shrink-0" />
+                                    <span className="truncate">
+                                        {data.attachment ? data.attachment.name : 'Choose a file to attach...'}
+                                    </span>
+                                    <input
+                                        id="hw-attachment"
+                                        type="file"
+                                        onChange={(e) => setData('attachment', e.target.files[0])}
+                                        className="sr-only"
+                                    />
+                                </label>
+                                {errors.attachment && (
+                                    <p className="mt-1.5 text-xs font-medium text-[#E11D48]">
+                                        {errors.attachment}
+                                    </p>
+                                )}
                             </div>
-                            <div className="flex justify-end gap-2 pt-2">
-                                <button type="button" onClick={() => setActiveHw(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</button>
-                                <button type="submit" disabled={processing} className="rounded-xl bg-[#064e3b] px-4 py-2 text-xs font-semibold text-white">Submit</button>
+
+                            <div className="flex justify-end gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveHw(null)}
+                                    className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-[#6B7280] hover:bg-stone-50 hover:text-[#1F2937] transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-[#111827] shadow-sm shadow-amber-500/20 hover:brightness-95 disabled:opacity-60 transition-all cursor-pointer"
+                                    style={{
+                                        background: 'linear-gradient(135deg, #D4AF37 0%, #F5C451 100%)',
+                                    }}
+                                >
+                                    <Send className="h-3.5 w-3.5" />
+                                    <span>{processing ? 'Submitting...' : 'Submit'}</span>
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -119,4 +245,3 @@ export default function StudentHomework({ homeworks, enrolled }) {
         </StudentLayout>
     );
 }
-

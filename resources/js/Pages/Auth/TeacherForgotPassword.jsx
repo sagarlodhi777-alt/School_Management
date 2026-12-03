@@ -29,7 +29,7 @@ export default function TeacherForgotPassword() {
 
     return (
         <TeacherAuthShell
-            headTitle="Teacher Forgot Password - DEV DRISHTI MAHAVIDYALAYA"
+            headTitle="Teacher Forgot Password - SchoolOS"
             headingLeft="Forgot"
             headingRight="Password"
             subtitle="Enter your registered email to receive a password reset link."

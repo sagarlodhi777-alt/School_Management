@@ -43,7 +43,7 @@ export default function AdminLogin() {
 
     return (
         <AdminAuthShell
-            headTitle="Admin Panel Login - DEV DRISHTI MAHAVIDYALAYA"
+            headTitle="Admin Panel Login - SchoolOS"
             heading="Admin Panel"
             subtitle="Sign in to your account to continue"
         >
