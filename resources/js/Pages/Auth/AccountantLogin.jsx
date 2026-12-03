@@ -76,6 +76,13 @@ export default function AccountantLogin() {
             <Head title="Accountant Panel Login - SchoolOS" />
 
             <div className="relative min-h-screen w-full bg-[#041E1C] flex items-center justify-center p-4 sm:p-6 lg:p-10 overflow-hidden">
+                {/* Soft Blurred Finance Office Background */}
+                <div
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 blur-[2px] scale-105"
+                    style={{ backgroundImage: "url('/images/accountant-finance.jpg')" }}
+                />
+                <div className="pointer-events-none absolute inset-0 bg-[#041E1C]/55" />
+
                 {/* Ambient Deep Emerald Forest & Teal Light Effects */}
                 <div className="pointer-events-none absolute -top-36 -left-32 h-[420px] w-[420px] rounded-full bg-[#10B981]/15 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-36 -right-32 h-[420px] w-[420px] rounded-full bg-[#14B8A6]/15 blur-3xl" />
@@ -90,12 +97,12 @@ export default function AccountantLogin() {
                 {/* Main Split-Screen Container */}
                 <div className="relative z-10 w-full max-w-[1060px] rounded-[24px] border border-[#14B8A6]/25 bg-[#F4F7FB] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-erp-fade-up">
                     {/* Left Section — Financial Console Branding */}
-                    <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#062825] via-[#041E1C] to-[#062825] p-10 text-white overflow-hidden">
+                    <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#062825] via-[#041E1C] to-[#062825] text-white overflow-hidden">
                         <div className="pointer-events-none absolute -right-16 top-16 h-64 w-64 rounded-full bg-[#10B981]/18 blur-3xl" />
                         <div className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full bg-[#14B8A6]/12 blur-3xl" />
 
                         {/* Top Branding */}
-                        <div className="relative z-10">
+                        <div className="relative z-10 px-10 pt-9 pb-2">
                             <div className="flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
                                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#14B8A6] via-[#10B981] to-[#0F766E] p-[1px] shadow-[0_0_24px_-4px_rgba(20,184,166,0.55)]">
@@ -119,21 +126,43 @@ export default function AccountantLogin() {
                                 </span>
                             </div>
 
-                            <div className="mt-12">
-                                <div className="mb-4 h-1 w-14 rounded-full bg-gradient-to-r from-[#14B8A6] to-[#10B981]" />
+                            <div className="mt-8">
+                                <div className="mb-3.5 h-1 w-14 rounded-full bg-gradient-to-r from-[#14B8A6] to-[#10B981]" />
                                 <h1 className="text-3xl xl:text-[34px] font-bold tracking-tight leading-tight text-white">
                                     Precision School{' '}
                                     <span className="text-[#14B8A6]">Financial Control</span>
                                 </h1>
-                                <p className="mt-3.5 text-sm text-slate-300 leading-relaxed max-w-md">
+                                <p className="mt-3 text-sm text-slate-300 leading-relaxed max-w-md">
                                     Manage student fee collections, official receipts, institutional
                                     expenses, and financial reporting in one unified ledger.
                                 </p>
                             </div>
                         </div>
 
+                        {/* Middle Accountant Image with Seamless Mask & Emerald/Teal Color Mix */}
+                        <div className="relative z-10 my-1">
+                            <div
+                                className="relative h-52 w-full overflow-hidden"
+                                style={{
+                                    maskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                    WebkitMaskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                }}
+                            >
+                                <img
+                                    src="/images/accountant-finance.jpg"
+                                    alt="SchoolOS Finance & Accounts"
+                                    className="h-full w-full object-cover object-top scale-105 opacity-90"
+                                />
+                                {/* Smooth Emerald/Teal Color Mix Overlay */}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#041E1C]/75 via-[#0F766E]/25 to-[#062825]/60 mix-blend-multiply" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#041E1C]/80 via-transparent to-[#041E1C]/80" />
+                            </div>
+                        </div>
+
                         {/* Bottom Highlights */}
-                        <div className="relative z-10 mt-10 space-y-3 border-t border-white/10 pt-6">
+                        <div className="relative z-10 px-10 pb-9 space-y-3 border-t border-white/10 pt-5">
                             {PORTAL_HIGHLIGHTS.map((item) => {
                                 const HighlightIcon = item.icon;
                                 return (
@@ -185,7 +214,7 @@ export default function AccountantLogin() {
                             </div>
 
                             {/* Welcome Heading */}
-                            <div className="mt-6 mb-6">
+                            <div className="mt-6 mb-6 text-center">
                                 <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                                     Sign in to your account
                                 </h2>
