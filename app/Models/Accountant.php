@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPanelAuthentication;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -48,6 +49,11 @@ class Accountant extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function staff(): HasOne
+    {
+        return $this->hasOne(Staff::class, 'accountant_id');
     }
 }
 

@@ -70,7 +70,7 @@ export default function StudentAttendance({ records = [], summary, filters }) {
                             className={`rounded-[20px] border border-stone-200/80 bg-gradient-to-br ${card.gradient} p-4 sm:p-5 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF37]/50 animate-erp-fade-up`}
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
+                                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280] dark:text-slate-400">
                                     {card.label}
                                 </p>
                                 <span
@@ -94,18 +94,18 @@ export default function StudentAttendance({ records = [], summary, filters }) {
             {/* Attendance History Table */}
             <section
                 style={{ animationDelay: '200ms' }}
-                className="rounded-[20px] border border-stone-200/80 bg-white shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] overflow-hidden animate-erp-fade-up"
+                className="rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] overflow-hidden animate-erp-fade-up"
             >
-                <div className="px-5 sm:px-6 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3 bg-stone-50/40">
+                <div className="px-5 sm:px-6 py-4 border-b border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-stone-50/40">
                     <div className="flex items-center gap-2.5">
                         <Calendar className="h-4 w-4 text-[#D4AF37]" />
-                        <h2 className="text-sm font-bold text-[#1F2937]">Attendance History</h2>
+                        <h2 className="text-sm font-bold text-[#1F2937] dark:text-white">Attendance History</h2>
                     </div>
 
                     <div className="flex items-center gap-2.5">
                         <label
                             htmlFor="attendance-month-filter"
-                            className="text-xs font-semibold text-[#6B7280]"
+                            className="text-xs font-semibold text-[#6B7280] dark:text-slate-400"
                         >
                             Filter Month:
                         </label>
@@ -121,7 +121,7 @@ export default function StudentAttendance({ records = [], summary, filters }) {
                                     { preserveState: true, replace: true }
                                 );
                             }}
-                            className="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs sm:text-sm text-[#1F2937] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
+                            className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs sm:text-sm text-[#1F2937] dark:text-white focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
                         />
                         {month && (
                             <button
@@ -134,7 +134,7 @@ export default function StudentAttendance({ records = [], summary, filters }) {
                                         { preserveState: true, replace: true }
                                     );
                                 }}
-                                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#6B7280] hover:text-[#1F2937] hover:bg-stone-50 transition-colors"
+                                className="rounded-lg border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 hover:text-[#1F2937] dark:text-white hover:bg-stone-50 dark:bg-slate-800/60 transition-colors"
                             >
                                 Clear
                             </button>
@@ -144,14 +144,14 @@ export default function StudentAttendance({ records = [], summary, filters }) {
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] border-b border-stone-200/80">
+                        <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
                             <tr>
                                 <th className="px-5 sm:px-6 py-3.5">Date</th>
                                 <th className="px-5 sm:px-6 py-3.5">Status</th>
                                 <th className="px-5 sm:px-6 py-3.5">Remarks</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100">
+                        <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
                             {records.length === 0 ? (
                                 <tr>
                                     <td colSpan={3} className="p-6">
@@ -172,13 +172,13 @@ export default function StudentAttendance({ records = [], summary, filters }) {
                                         key={rec.id}
                                         className="hover:bg-amber-50/25 transition-colors"
                                     >
-                                        <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] whitespace-nowrap">
+                                        <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white whitespace-nowrap">
                                             {rec.attendance_date}
                                         </td>
                                         <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
                                             <StatusBadge status={rec.status} />
                                         </td>
-                                        <td className="px-5 sm:px-6 py-3.5 text-[#6B7280]">
+                                        <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] dark:text-slate-400">
                                             {rec.remarks || '—'}
                                         </td>
                                     </tr>

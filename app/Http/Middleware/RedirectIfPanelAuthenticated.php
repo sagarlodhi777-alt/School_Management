@@ -23,6 +23,8 @@ abstract class RedirectIfPanelAuthenticated
             }
 
             $guard->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
         return $next($request);

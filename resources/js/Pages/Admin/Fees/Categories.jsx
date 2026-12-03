@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Edit2, FolderKanban, Plus, Search, Trash2, X } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import Button from '../../../Components/UI/Button';
 import ConfirmModal from '../../../Components/UI/ConfirmModal';
-import Pagination from '../../../Components/UI/Pagination';
+import DataTable from '../../../Components/UI/DataTable';
+import EmptyState from '../../../Components/UI/EmptyState';
+import FormField from '../../../Components/UI/FormField';
 import StatusBadge from '../../../Components/UI/StatusBadge';
 
 export default function AdminFeeCategories({ categories, filters }) {
@@ -33,99 +36,105 @@ export default function AdminFeeCategories({ categories, filters }) {
             title="Fee Categories"
             subtitle="Create and govern fee categories used by the Accountant Panel"
             actions={
-                <button
-                    type="button"
+                <Button
+                    icon={Plus}
                     onClick={() => { setEditingItem(null); reset(); clearErrors(); setModalOpen(true); }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0b1736] px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-900"
                 >
-                    <Plus className="h-4 w-4" />
-                    <span>Add Fee Category</span>
-                </button>
+                    Add Fee Category
+                </Button>
             }
         >
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-200">
-                    <div className="relative max-w-sm">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => {
-                                setSearch(e.target.value);
-                                router.get('/admin/fees/categories', { search: e.target.value || undefined }, { preserveState: true, replace: true });
-                            }}
-                            placeholder="Search fee categories..."
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-sm"
-                        />
-                    </div>
+            <div className="rounded-[20px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+                <div className="relative max-w-sm">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            router.get('/admin/fees/categories', { search: e.target.value || undefined }, { preserveState: true, replace: true });
+                        }}
+                        placeholder="Search fee categories..."
+                        className="erp-input pl-10"
+                    />
                 </div>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                            <tr>
-                                <th className="px-5 py-3.5">Category</th>
-                                <th className="px-5 py-3.5">Fee Type</th>
-                                <th className="px-5 py-3.5">Structures</th>
-                                <th className="px-5 py-3.5">Status</th>
-                                <th className="px-5 py-3.5 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {categories.data.length === 0 ? (
-                                <tr><td colSpan={5} className="px-5 py-12 text-center text-slate-500"><FolderKanban className="mx-auto h-8 w-8 text-slate-300 mb-2" />No fee categories found.</td></tr>
-                            ) : (
-                                categories.data.map((item) => (
-                                    <tr key={item.id} className="hover:bg-slate-50/70">
-                                        <td className="px-5 py-3.5 font-semibold text-slate-900">{item.name}</td>
-                                        <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{item.code}</td>
-                                        <td className="px-5 py-3.5 text-slate-600">{item.structures_count}</td>
-                                        <td className="px-5 py-3.5"><StatusBadge status={item.status} /></td>
-                                        <td className="px-5 py-3.5 text-right">
-                                            <div className="inline-flex items-center gap-1.5">
-                                                <button type="button" onClick={() => { setEditingItem(item); clearErrors(); setData({ name: item.name, code: item.code, description: item.description ?? '', status: item.status }); setModalOpen(true); }} className="rounded-lg border border-slate-200 p-1.5 text-slate-600"><Edit2 className="h-3.5 w-3.5" /></button>
-                                                <button type="button" onClick={() => setDeleteItem(item)} className="rounded-lg border border-rose-200 p-1.5 text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <Pagination links={categories.links} meta={categories} />
             </div>
 
+            <DataTable
+                columns={[
+                    { key: 'name', label: 'Category' },
+                    { key: 'code', label: 'Fee Type' },
+                    { key: 'structures', label: 'Structures' },
+                    { key: 'status', label: 'Status' },
+                    { key: 'actions', label: 'Actions', className: 'text-right' },
+                ]}
+                isEmpty={categories.data.length === 0}
+                emptyState={
+                    <EmptyState
+                        icon={FolderKanban}
+                        title="No fee categories found."
+                        description="Add a fee category to organize tuition, exam, or transport fee structures."
+                    />
+                }
+                paginationLinks={categories.links}
+                paginationMeta={categories}
+            >
+                {categories.data.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td className="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">{item.name}</td>
+                        <td className="px-5 py-3.5 font-mono text-xs text-slate-600 dark:text-slate-300">{item.code}</td>
+                        <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 tabular-nums">{item.structures_count}</td>
+                        <td className="px-5 py-3.5"><StatusBadge status={item.status} /></td>
+                        <td className="px-5 py-3.5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={() => { setEditingItem(item); clearErrors(); setData({ name: item.name, code: item.code, description: item.description ?? '', status: item.status }); setModalOpen(true); }}
+                                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                >
+                                    <Edit2 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteItem(item)}
+                                    className="rounded-lg border border-rose-200 dark:border-rose-500/30 p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 cursor-pointer"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                ))}
+            </DataTable>
+
             {modalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => setModalOpen(false)} />
-                    <div className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <h3 className="text-base font-bold text-slate-900">{editingItem ? 'Edit Fee Category' : 'Add Fee Category'}</h3>
-                            <button type="button" onClick={() => setModalOpen(false)}><X className="h-5 w-5 text-slate-400" /></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-erp-fade-in">
+                    <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={() => setModalOpen(false)} />
+                    <div className="relative z-10 w-full max-w-md rounded-[20px] bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-erp-fade-up">
+                        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                            <h3 className="text-base font-bold text-slate-900 dark:text-white">{editingItem ? 'Edit Fee Category' : 'Add Fee Category'}</h3>
+                            <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                                <X className="h-5 w-5" />
+                            </button>
                         </div>
                         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Name</label>
-                                <input type="text" value={data.name} onChange={(e) => setData('name', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                                {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
-                            </div>
+                            <FormField label="Name" required error={errors.name}>
+                                <input type="text" value={data.name} onChange={(e) => setData('name', e.target.value)} className="erp-input" />
+                            </FormField>
                             <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1">Fee Type</label>
-                                    <input type="text" value={data.code} onChange={(e) => setData('code', e.target.value)} placeholder="e.g. Tuition / Exam" className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                                    {errors.code && <p className="mt-1 text-xs text-rose-600">{errors.code}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                                    <select value={data.status} onChange={(e) => setData('status', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                                <FormField label="Fee Type" required error={errors.code}>
+                                    <input type="text" value={data.code} onChange={(e) => setData('code', e.target.value)} placeholder="e.g. Tuition / Exam" className="erp-input" />
+                                </FormField>
+                                <FormField label="Status" error={errors.status}>
+                                    <select value={data.status} onChange={(e) => setData('status', e.target.value)} className="erp-input">
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </select>
-                                </div>
+                                </FormField>
                             </div>
                             <div className="flex justify-end gap-2 pt-2">
-                                <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</button>
-                                <button type="submit" disabled={processing} className="rounded-xl bg-[#0b1736] px-4 py-2 text-xs font-semibold text-white">Save</button>
+                                <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
+                                <Button type="submit" loading={processing}>Save</Button>
                             </div>
                         </form>
                     </div>
@@ -137,9 +146,8 @@ export default function AdminFeeCategories({ categories, filters }) {
                 title="Delete Fee Category"
                 message={`Delete "${deleteItem?.name}"?`}
                 onConfirm={() => router.delete(`/admin/fees/categories/${deleteItem.id}`, { onFinish: () => setDeleteItem(null) })}
-                onClose={() => setDeleteItem(null)}
+                onCancel={() => setDeleteItem(null)}
             />
         </AdminLayout>
     );
 }
-

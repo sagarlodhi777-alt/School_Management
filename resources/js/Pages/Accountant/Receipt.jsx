@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
 import AccountantLayout from '../../Layouts/AccountantLayout';
+import Button from '../../Components/UI/Button';
 
 export default function Receipt({ payment }) {
     return (
@@ -8,52 +9,56 @@ export default function Receipt({ payment }) {
             title={`Receipt ${payment.receipt_number}`}
             subtitle="Official Fee Payment Receipt"
             actions={
-                <div className="flex items-center gap-2">
-                    <Link href="/accountant/student-fees" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700">
+                <div className="flex items-center gap-2 print:hidden">
+                    <Link
+                        href="/accountant/student-fees"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                    >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         <span>Back</span>
                     </Link>
-                    <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-xl bg-[#042f2e] px-3.5 py-2 text-xs font-semibold text-white">
-                        <Printer className="h-3.5 w-3.5" />
-                        <span>Print Receipt</span>
-                    </button>
+                    <Button variant="emerald" size="sm" icon={Printer} onClick={() => window.print()}>
+                        Print Receipt
+                    </Button>
                 </div>
             }
         >
-            <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-                <div className="flex items-start justify-between border-b border-slate-200 pb-6">
+            <div className="mx-auto max-w-2xl rounded-[20px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-xs print:shadow-none print:border-slate-300">
+                <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-6">
                     <div>
-                        <h2 className="text-xl font-bold text-slate-900">SchoolOS Fee Receipt</h2>
-                        <p className="text-xs text-slate-500 mt-1">Receipt No: <span className="font-mono font-semibold text-slate-800">{payment.receipt_number}</span></p>
+                        <h2 className="text-xl font-bold text-slate-900 dark:text-white">SchoolOS Fee Receipt</h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            Receipt No: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{payment.receipt_number}</span>
+                        </p>
                     </div>
-                    <div className="text-right text-xs text-slate-600">
-                        <p>Date: <span className="font-semibold text-slate-900">{payment.payment_date}</span></p>
-                        <p className="capitalize mt-1">Method: <span className="font-semibold text-slate-900">{payment.payment_method.replace('_', ' ')}</span></p>
+                    <div className="text-right text-xs text-slate-600 dark:text-slate-300">
+                        <p>Date: <span className="font-semibold text-slate-900 dark:text-white">{payment.payment_date}</span></p>
+                        <p className="capitalize mt-1">Method: <span className="font-semibold text-slate-900 dark:text-white">{payment.payment_method.replace('_', ' ')}</span></p>
                     </div>
                 </div>
 
-                <div className="py-6 grid grid-cols-2 gap-4 text-sm border-b border-slate-200">
+                <div className="py-6 grid grid-cols-2 gap-4 text-sm border-b border-slate-200 dark:border-slate-800">
                     <div>
-                        <p className="text-xs text-slate-500">Student Name</p>
-                        <p className="font-semibold text-slate-900">{payment.student?.name}</p>
-                        <p className="text-xs text-slate-500 mt-1">Admission No: {payment.student?.admission_no}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Student Name</p>
+                        <p className="font-semibold text-slate-900 dark:text-white">{payment.student?.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Admission No: {payment.student?.admission_no}</p>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs text-slate-500">Fee Category</p>
-                        <p className="font-semibold text-slate-900">{payment.student_fee?.fee_category?.name}</p>
-                        <p className="text-xs text-slate-500 mt-1">{payment.student_fee?.academic_year?.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Fee Category</p>
+                        <p className="font-semibold text-slate-900 dark:text-white">{payment.student_fee?.fee_category?.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{payment.student_fee?.academic_year?.name}</p>
                     </div>
                 </div>
 
                 <div className="py-6 flex items-center justify-between">
                     <div>
-                        <p className="text-sm font-medium text-slate-700">{payment.student_fee?.title}</p>
-                        {payment.reference_no && <p className="text-xs text-slate-500">Ref: {payment.reference_no}</p>}
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{payment.student_fee?.title}</p>
+                        {payment.reference_no && <p className="text-xs text-slate-500 dark:text-slate-400">Ref: {payment.reference_no}</p>}
                     </div>
-                    <p className="text-2xl font-bold text-teal-700">${Number(payment.amount).toFixed(2)}</p>
+                    <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">${Number(payment.amount).toFixed(2)}</p>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Collected by: {payment.collected_by_accountant?.name || 'Accountant'}</span>
                     <span>Generated by SchoolOS</span>
                 </div>
@@ -61,4 +66,3 @@ export default function Receipt({ payment }) {
         </AccountantLayout>
     );
 }
-

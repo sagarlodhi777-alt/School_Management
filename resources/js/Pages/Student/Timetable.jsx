@@ -22,7 +22,7 @@ export default function StudentTimetable({ entries, periods, days, enrollment })
             headerBadge={headerBadge}
         >
             {enrollment ? (
-                <div className="rounded-[20px] border border-stone-200/80 bg-white p-3 sm:p-4 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up">
+                <div className="rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up">
                     <TimetableGrid days={days} periods={periods} entries={entries} mode="class" />
                 </div>
             ) : (

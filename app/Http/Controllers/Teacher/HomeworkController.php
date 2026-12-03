@@ -123,6 +123,10 @@ class HomeworkController extends Controller
     {
         abort_unless($homework->teacher_id === Auth::guard('teacher')->id(), 403);
 
+        if ($homework->attachment_path && Storage::disk('local')->exists($homework->attachment_path)) {
+            Storage::disk('local')->delete($homework->attachment_path);
+        }
+
         $homework->delete();
 
         return redirect()->route('teacher.homework.index')->with('status', 'Homework deleted successfully.');

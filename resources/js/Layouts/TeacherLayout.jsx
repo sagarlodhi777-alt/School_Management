@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useSidebarScroll } from '../hooks/useSidebarScroll';
+import ThemeToggle from '../Components/UI/ThemeToggle';
 import {
     AlertCircle,
     Award,
@@ -24,6 +25,9 @@ const NAV_ITEMS = [
     { label: 'Attendance', href: '/teacher/attendance', icon: ClipboardCheck },
     { label: 'Homework', href: '/teacher/homework', icon: BookOpen },
     { label: 'Examinations', href: '/teacher/exams', icon: Award },
+    { label: 'My HR & Payslips', href: '/teacher/my-hr', icon: ClipboardCheck },
+    { label: 'Library', href: '/teacher/library', icon: BookOpen },
+    { label: 'Reports & PDF Center', href: '/reports/center', icon: Award },
     { label: 'Notifications', href: '/teacher/notifications', icon: Bell },
 ];
 
@@ -185,7 +189,7 @@ export default function TeacherLayout({ title, subtitle, headerBadge, actions, c
         <>
             <Head title={title} />
 
-            <div className="min-h-screen bg-[#F6F5FC] text-[#17152B] flex">
+            <div className="min-h-screen bg-[#F6F5FC] text-[#17152B] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
                     <SidebarContent />
@@ -206,35 +210,41 @@ export default function TeacherLayout({ title, subtitle, headerBadge, actions, c
 
                 {/* Main Content */}
                 <div className="flex-1 min-w-0 flex flex-col">
-                    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+                    <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
                         <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarOpen(true)}
                                     aria-label="Open navigation"
-                                    className="lg:hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-[#17152B] transition-colors"
+                                    className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
                                 >
                                     <Menu className="h-5 w-5" />
                                 </button>
                                 <div className="min-w-0">
-                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#17152B] truncate">
+                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#17152B] dark:text-white truncate">
                                         {title}
                                     </h1>
                                     {subtitle && (
-                                        <p className="text-xs sm:text-sm text-[#6B7280] truncate mt-0.5">
+                                        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-slate-400 truncate mt-0.5">
                                             {subtitle}
                                         </p>
                                     )}
                                 </div>
                             </div>
 
-                            {(headerBadge || actions) && (
-                                <div className="flex items-center gap-2.5 shrink-0">
-                                    {headerBadge}
-                                    {actions}
-                                </div>
-                            )}
+                            <div className="flex items-center gap-2 shrink-0">
+                                {headerBadge}
+                                <Link
+                                    href="/teacher/notifications"
+                                    aria-label="Notifications"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                                >
+                                    <Bell className="h-4 w-4" />
+                                </Link>
+                                <ThemeToggle />
+                                {actions}
+                            </div>
                         </div>
                     </header>
 

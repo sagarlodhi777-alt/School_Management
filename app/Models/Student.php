@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPanelAuthentication;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -88,5 +89,35 @@ class Student extends Authenticatable
     public function attendances(): HasMany
     {
         return $this->hasMany(StudentAttendance::class);
+    }
+
+    public function parents(): BelongsToMany
+    {
+        return $this->belongsToMany(ParentAccount::class, 'parent_student', 'student_id', 'parent_id')
+            ->withPivot([
+                'relation',
+                'is_primary',
+                'can_view_academics',
+                'can_view_fees',
+                'can_apply_leave',
+            ])
+            ->withTimestamps();
+    }
+
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(StudentLeaveRequest::class);
+    }
+
+    public function transportAllocations(): HasMany
+    {
+        return $this->hasMany(StudentTransportAllocation::class);
+    }
+
+    public function activeTransportAllocation(): HasOne
+    {
+        return $this->hasOne(StudentTransportAllocation::class)
+            ->where('status', 'active')
+            ->latestOfMany();
     }
 }

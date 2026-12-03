@@ -20,6 +20,12 @@ class ReportController extends Controller
 {
     public function index(): Response
     {
+        $enrolledByClass = \App\Models\StudentEnrollment::query()
+            ->where('status', 'enrolled')
+            ->selectRaw('school_class_id, COUNT(*) as total')
+            ->groupBy('school_class_id')
+            ->pluck('total', 'school_class_id');
+
         $classWiseStudents = SchoolClass::query()
             ->where('status', 'active')
             ->withCount(['sections'])
@@ -30,9 +36,7 @@ class ReportController extends Controller
                 'name' => $c->name,
                 'code' => $c->code,
                 'sections_count' => $c->sections_count,
-                'enrolled_students' => $c->sections()->withCount(['schoolClass'])->count()
-                    ? \App\Models\StudentEnrollment::where('school_class_id', $c->id)->where('status', 'enrolled')->count()
-                    : 0,
+                'enrolled_students' => $c->sections_count > 0 ? (int) ($enrolledByClass[$c->id] ?? 0) : 0,
             ]);
 
         $totalBilled = (float) StudentFee::selectRaw('COALESCE(SUM(total_amount - discount_amount), 0) as net')->value('net');

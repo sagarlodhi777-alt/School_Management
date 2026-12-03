@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useSidebarScroll } from '../hooks/useSidebarScroll';
+import ThemeToggle from '../Components/UI/ThemeToggle';
 import {
     AlertCircle,
     Award,
     Bell,
     BookOpen,
+    Bus,
     Calendar,
     CheckCircle2,
     ClipboardCheck,
@@ -28,6 +30,9 @@ const NAV_ITEMS = [
     { label: 'Homework', href: '/student/homework', icon: BookOpen },
     { label: 'Examinations & Results', href: '/student/exams', icon: Award },
     { label: 'Fees & Receipts', href: '/student/fees', icon: CreditCard },
+    { label: 'My Transport', href: '/student/transport', icon: Bus },
+    { label: 'Library', href: '/student/library', icon: BookOpen },
+    { label: 'Reports & PDF Center', href: '/reports/center', icon: Award },
     { label: 'Notifications', href: '/student/notifications', icon: Bell },
 ];
 
@@ -197,7 +202,7 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
         <>
             <Head title={title} />
 
-            <div className="min-h-screen bg-[#F8F7F2] text-[#1F2937] flex">
+            <div className="min-h-screen bg-[#F8F7F2] text-[#1F2937] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
                     <SidebarContent />
@@ -218,14 +223,14 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
 
                 {/* Main Content */}
                 <div className="flex-1 min-w-0 flex flex-col">
-                    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
+                    <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800">
                         <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarOpen(true)}
                                     aria-label="Open navigation"
-                                    className="lg:hidden rounded-xl border border-stone-200 bg-white p-2 text-slate-600 hover:bg-stone-50 hover:text-[#1F2937] transition-colors"
+                                    className="lg:hidden rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-stone-50"
                                 >
                                     <Menu className="h-5 w-5" />
                                 </button>
@@ -235,24 +240,30 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
                                             className="hidden sm:inline-block h-5 w-1 rounded-full"
                                             style={{ background: 'linear-gradient(180deg, #D4AF37 0%, #F5C451 100%)' }}
                                         />
-                                        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1F2937] truncate">
+                                        <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1F2937] dark:text-white truncate">
                                             {title}
                                         </h1>
                                     </div>
                                     {subtitle && (
-                                        <p className="text-xs sm:text-sm text-[#6B7280] truncate mt-0.5 sm:pl-3">
+                                        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-slate-400 truncate mt-0.5 sm:pl-3">
                                             {subtitle}
                                         </p>
                                     )}
                                 </div>
                             </div>
 
-                            {(headerBadge || actions) && (
-                                <div className="flex items-center gap-2.5 shrink-0">
-                                    {headerBadge}
-                                    {actions}
-                                </div>
-                            )}
+                            <div className="flex items-center gap-2 shrink-0">
+                                {headerBadge}
+                                <Link
+                                    href="/student/notifications"
+                                    aria-label="Notifications"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-700 transition-colors"
+                                >
+                                    <Bell className="h-4 w-4" />
+                                </Link>
+                                <ThemeToggle />
+                                {actions}
+                            </div>
                         </div>
                     </header>
 

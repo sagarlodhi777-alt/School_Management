@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Accountant;
 use App\Models\Admin;
+use App\Models\ParentAccount;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Database\Seeder;
@@ -33,7 +34,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        Student::updateOrCreate(
+        $student = Student::updateOrCreate(
             ['email' => 'student1@gmail.com'],
             [
                 'name' => 'Enrolled Student',
@@ -42,6 +43,27 @@ class DatabaseSeeder extends Seeder
                 'admission_no' => 'STU-2026-001',
             ],
         );
+
+        $parent = ParentAccount::updateOrCreate(
+            ['email' => 'parent@gmail.com'],
+            [
+                'name' => 'Parent Guardian',
+                'password' => '123456',
+                'status' => 'active',
+                'phone' => '+91 9876543210',
+                'occupation' => 'Engineer',
+            ],
+        );
+
+        $parent->children()->syncWithoutDetaching([
+            $student->id => [
+                'relation' => 'father',
+                'is_primary' => true,
+                'can_view_academics' => true,
+                'can_view_fees' => true,
+                'can_apply_leave' => true,
+            ],
+        ]);
 
         Accountant::updateOrCreate(
             ['email' => 'accountant@gmail.com'],

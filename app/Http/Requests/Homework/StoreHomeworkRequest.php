@@ -21,7 +21,10 @@ class StoreHomeworkRequest extends FormRequest
         return [
             'academic_year_id' => ['required', 'exists:academic_years,id'],
             'school_class_id' => ['required', 'exists:school_classes,id'],
-            'section_id' => ['required', 'exists:sections,id'],
+            'section_id' => [
+                'required',
+                Rule::exists('sections', 'id')->where('school_class_id', $this->input('school_class_id')),
+            ],
             'subject_id' => ['required', 'exists:subjects,id'],
             'title' => ['required', 'string', 'max:180'],
             'description' => ['required', 'string', 'max:3000'],

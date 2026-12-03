@@ -1,11 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
-import { BookOpenCheck, GraduationCap, Landmark, ShieldCheck, ArrowRight } from 'lucide-react';
+import { BookOpenCheck, GraduationCap, Landmark, ShieldCheck, ArrowRight, Users } from 'lucide-react';
 import { PANELS } from '../config/panels';
 
 const CARDS = [
     { panel: PANELS.admin, icon: ShieldCheck },
     { panel: PANELS.teacher, icon: BookOpenCheck },
     { panel: PANELS.student, icon: GraduationCap },
+    { panel: PANELS.parent, icon: Users },
     { panel: PANELS.accountant, icon: Landmark },
 ];
 
@@ -28,7 +29,7 @@ export default function Welcome() {
                         </p>
                     </div>
 
-                    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
                         {CARDS.map(({ panel, icon: Icon }) => (
                             <Link
                                 key={panel.key}

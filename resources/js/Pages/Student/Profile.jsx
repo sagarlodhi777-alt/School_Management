@@ -52,24 +52,24 @@ export default function StudentProfile({ student }) {
             subtitle={`Admission No: ${student.admission_no || '—'} · Reg: ${student.registration_number || '—'}`}
         >
             {/* Hero Identity Card */}
-            <section className="relative overflow-hidden rounded-[20px] border border-stone-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up">
+            <section className="relative overflow-hidden rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up">
                 <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#D4AF37]/[0.08] blur-2xl" />
                 <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
                         <div
-                            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-[#111827] shadow-md shadow-amber-500/20"
+                            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-[#111827] dark:text-white shadow-md shadow-amber-500/20"
                             style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #F5C451 100%)' }}
                         >
                             {getInitials(student.name)}
                         </div>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5">
-                                <h2 className="text-xl font-bold text-[#1F2937] truncate">
+                                <h2 className="text-xl font-bold text-[#1F2937] dark:text-white truncate">
                                     {student.name}
                                 </h2>
                                 <StatusBadge status={student.status} />
                             </div>
-                            <p className="mt-1 text-xs sm:text-sm text-[#6B7280] truncate">
+                            <p className="mt-1 text-xs sm:text-sm text-[#6B7280] dark:text-slate-400 truncate">
                                 {enr
                                     ? `${enr.school_class?.name} – Section ${enr.section?.name}`
                                     : 'Class allocation pending'}
@@ -92,14 +92,14 @@ export default function StudentProfile({ student }) {
                 {/* Personal & Admission Details */}
                 <div
                     style={{ animationDelay: '80ms' }}
-                    className="lg:col-span-7 rounded-[20px] border border-stone-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up"
+                    className="lg:col-span-7 rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up"
                 >
-                    <div className="flex items-center justify-between pb-4 border-b border-stone-100">
+                    <div className="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-slate-800">
                         <div className="flex items-center gap-2.5">
                             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 border border-[#D4AF37]/30 text-[#A67C00]">
                                 <User className="h-4 w-4" />
                             </div>
-                            <h2 className="text-base font-bold text-[#1F2937]">
+                            <h2 className="text-base font-bold text-[#1F2937] dark:text-white">
                                 Personal &amp; Admission Details
                             </h2>
                         </div>
@@ -113,12 +113,12 @@ export default function StudentProfile({ student }) {
                                     key={field.label}
                                     className="rounded-xl border border-stone-100 bg-[#F8F7F2]/60 px-3.5 py-3"
                                 >
-                                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
                                         <Icon className="h-3 w-3 text-[#D4AF37]" />
                                         <span>{field.label}</span>
                                     </dt>
                                     <dd
-                                        className={`mt-1 text-sm text-[#1F2937] break-words ${
+                                        className={`mt-1 text-sm text-[#1F2937] dark:text-white break-words ${
                                             field.bold ? 'font-bold' : 'font-medium'
                                         } ${field.capitalize ? 'capitalize' : ''}`}
                                     >
@@ -129,11 +129,11 @@ export default function StudentProfile({ student }) {
                         })}
 
                         <div className="sm:col-span-2 rounded-xl border border-stone-100 bg-[#F8F7F2]/60 px-3.5 py-3">
-                            <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                            <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
                                 <MapPin className="h-3 w-3 text-[#D4AF37]" />
                                 <span>Address</span>
                             </dt>
-                            <dd className="mt-1 text-sm font-medium text-[#1F2937] break-words">
+                            <dd className="mt-1 text-sm font-medium text-[#1F2937] dark:text-white break-words">
                                 {student.address || '—'}
                             </dd>
                         </div>
@@ -143,15 +143,15 @@ export default function StudentProfile({ student }) {
                 {/* My Documents */}
                 <div
                     style={{ animationDelay: '140ms' }}
-                    className="lg:col-span-5 rounded-[20px] border border-stone-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up"
+                    className="lg:col-span-5 rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_3px_rgba(31,41,55,0.03),0_8px_24px_-6px_rgba(31,41,55,0.05)] animate-erp-fade-up"
                 >
-                    <div className="flex items-center gap-2.5 pb-4 border-b border-stone-100">
+                    <div className="flex items-center gap-2.5 pb-4 border-b border-stone-100 dark:border-slate-800">
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#111827] text-[#F5C451]">
                             <FileText className="h-4 w-4" />
                         </div>
                         <div>
-                            <h2 className="text-base font-bold text-[#1F2937]">My Documents</h2>
-                            <p className="text-xs text-[#6B7280]">Official student records &amp; files</p>
+                            <h2 className="text-base font-bold text-[#1F2937] dark:text-white">My Documents</h2>
+                            <p className="text-xs text-[#6B7280] dark:text-slate-400">Official student records &amp; files</p>
                         </div>
                     </div>
 
@@ -172,7 +172,7 @@ export default function StudentProfile({ student }) {
                                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 border border-[#D4AF37]/30 text-[#A67C00]">
                                             <FileText className="h-4 w-4" />
                                         </div>
-                                        <span className="truncate text-xs sm:text-sm font-semibold text-[#1F2937]">
+                                        <span className="truncate text-xs sm:text-sm font-semibold text-[#1F2937] dark:text-white">
                                             {doc.title}
                                         </span>
                                     </div>

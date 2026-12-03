@@ -17,6 +17,8 @@ use App\Models\StudentEnrollment;
 use App\Models\StudentFee;
 use App\Models\Teacher;
 use App\Models\Timetable;
+use App\Services\ParentPortalService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -243,6 +245,75 @@ class PanelDashboardController extends Controller
                 ->latest('payment_date')
                 ->take(5)
                 ->get(),
+        ]);
+    }
+
+    public function parent(Request $request, ParentPortalService $portalService): Response
+    {
+        $parent = Auth::guard('parent')->user();
+        $children = $portalService->getLinkedChildren($parent);
+        $activeChild = $portalService->resolveAuthorizedChild(
+            $parent,
+            $request->integer('student_id') ?: null
+        );
+
+        $currentYear = AcademicYear::where('is_current', true)->value('name') ?? 'Not Set';
+
+        $attendance = $activeChild
+            ? $portalService->getAttendanceData($activeChild)
+            : [
+                'summary' => ['total' => 0, 'present' => 0, 'late' => 0, 'absent' => 0, 'leave' => 0, 'percentage' => 0],
+                'monthlyBreakdown' => collect(),
+            ];
+
+        $examData = $activeChild
+            ? $portalService->getExamData($activeChild)
+            : ['latestResultSummary' => null];
+
+        $feeData = $activeChild
+            ? $portalService->getFeeSummary($activeChild)
+            : [
+                'summary' => ['totalBilled' => 0, 'totalDiscount' => 0, 'totalApplicable' => 0, 'totalPaid' => 0, 'outstanding' => 0],
+                'upcomingDues' => collect(),
+                'payments' => collect(),
+            ];
+
+        $activities = $activeChild
+            ? $portalService->getUpcomingActivities($activeChild)
+            : ['upcomingHomework' => collect(), 'upcomingExams' => collect()];
+
+        $readIds = $portalService->getReadNotificationIds($parent);
+        $notifications = $portalService->notificationQueryForParent($parent, $children)
+            ->latest('published_at')
+            ->take(5)
+            ->get()
+            ->map(function ($n) use ($readIds) {
+                $n->setAttribute('is_read', in_array($n->id, $readIds, true));
+
+                return $n;
+            });
+
+        return Inertia::render('Dashboard/ParentDashboard', [
+            'user' => [
+                'id' => $parent->id,
+                'name' => $parent->name,
+                'email' => $parent->email,
+                'phone' => $parent->phone,
+                'occupation' => $parent->occupation,
+                'status' => $parent->status,
+            ],
+            'currentYear' => $currentYear,
+            'children' => $children,
+            'activeChild' => $activeChild,
+            'attendanceSummary' => $attendance['summary'],
+            'monthlyAttendance' => $attendance['monthlyBreakdown'],
+            'latestResult' => $examData['latestResultSummary'],
+            'feeSummary' => $feeData['summary'],
+            'upcomingDues' => $feeData['upcomingDues']->take(3)->values(),
+            'recentPayments' => $feeData['payments']->take(4)->values(),
+            'upcomingHomework' => $activities['upcomingHomework'],
+            'upcomingExams' => $activities['upcomingExams'],
+            'notifications' => $notifications,
         ]);
     }
 }

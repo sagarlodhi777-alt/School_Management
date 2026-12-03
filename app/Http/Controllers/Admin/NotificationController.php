@@ -38,7 +38,14 @@ class NotificationController extends Controller
             'category' => ['required', Rule::in(['general', 'homework', 'exam', 'attendance', 'fee'])],
             'target_audience' => ['required', Rule::in(['all', 'students', 'teachers', 'class'])],
             'school_class_id' => ['nullable', 'required_if:target_audience,class', 'exists:school_classes,id'],
-            'section_id' => ['nullable', 'exists:sections,id'],
+            'section_id' => [
+                'nullable',
+                Rule::exists('sections', 'id')->where(function ($query) use ($request): void {
+                    if ($request->filled('school_class_id')) {
+                        $query->where('school_class_id', $request->input('school_class_id'));
+                    }
+                }),
+            ],
         ]);
 
         SchoolNotification::create([

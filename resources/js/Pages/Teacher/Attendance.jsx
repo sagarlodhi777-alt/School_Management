@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { CalendarCheck2, Save } from 'lucide-react';
 import TeacherLayout from '../../Layouts/TeacherLayout';
+import Button from '../../Components/UI/Button';
+import Card from '../../Components/UI/Card';
+import EmptyState from '../../Components/UI/EmptyState';
 
 const STATUS_OPTIONS = ['present', 'absent', 'late', 'leave'];
+
+const STATUS_ACTIVE_STYLES = {
+    present: 'bg-emerald-600 text-white border-emerald-600 shadow-xs',
+    absent: 'bg-rose-600 text-white border-rose-600 shadow-xs',
+    late: 'bg-amber-500 text-white border-amber-500 shadow-xs',
+    leave: 'bg-violet-700 text-white border-violet-700 shadow-xs',
+};
 
 export default function TeacherAttendance({ assignedGroups, activeGroup, enrollments, existing, attendanceDate }) {
     const [groupKey, setGroupKey] = useState(activeGroup?.key || '');
@@ -15,7 +26,7 @@ export default function TeacherAttendance({ assignedGroups, activeGroup, enrollm
             remarks: existing?.[enr.student_id]?.remarks || '',
         }));
 
-    const { data, setData, post, processing } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         academic_year_id: activeGroup?.academic_year_id || '',
         school_class_id: activeGroup?.school_class_id || '',
         section_id: activeGroup?.section_id || '',
@@ -50,78 +61,120 @@ export default function TeacherAttendance({ assignedGroups, activeGroup, enrollm
     return (
         <TeacherLayout title="Mark Attendance" subtitle="Mark daily attendance for your assigned classes">
             {assignedGroups.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                    You have no assigned classes yet.
-                </div>
+                <Card>
+                    <EmptyState
+                        icon={CalendarCheck2}
+                        accent="violet"
+                        title="No assigned classes yet"
+                        description="Once an administrator assigns classes or sections to you, you can mark attendance here."
+                    />
+                </Card>
             ) : (
                 <>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-wrap items-center gap-3">
-                        <select value={groupKey} onChange={(e) => { setGroupKey(e.target.value); applyFilters(e.target.value, date); }} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-                            {assignedGroups.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}
+                    <Card padding="p-4" className="flex flex-wrap items-center gap-3">
+                        <select
+                            value={groupKey}
+                            onChange={(e) => {
+                                setGroupKey(e.target.value);
+                                applyFilters(e.target.value, date);
+                            }}
+                            className="erp-input w-full sm:w-72"
+                        >
+                            {assignedGroups.map((g) => (
+                                <option key={g.key} value={g.key}>{g.label}</option>
+                            ))}
                         </select>
-                        <input type="date" value={date} onChange={(e) => { setDate(e.target.value); applyFilters(groupKey, e.target.value); }} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
-                    </div>
+                        <input
+                            type="date"
+                            value={date}
+                            onChange={(e) => {
+                                setDate(e.target.value);
+                                applyFilters(groupKey, e.target.value);
+                            }}
+                            className="erp-input w-full sm:w-48"
+                        />
+                    </Card>
 
-                    <form onSubmit={(e) => { e.preventDefault(); post('/teacher/attendance'); }} className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                                    <tr>
-                                        <th className="px-5 py-3.5">Roll #</th>
-                                        <th className="px-5 py-3.5">Student</th>
-                                        <th className="px-5 py-3.5">Status</th>
-                                        <th className="px-5 py-3.5">Remarks</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {enrollments.map((enr) => {
-                                        const rec = data.records.find((r) => r.student_id === enr.student_id) || { status: 'present', remarks: '' };
-                                        return (
-                                            <tr key={enr.id}>
-                                                <td className="px-5 py-3 font-mono text-xs text-slate-600">{enr.roll_number || '—'}</td>
-                                                <td className="px-5 py-3">
-                                                    <p className="font-semibold text-slate-900">{enr.student?.name}</p>
-                                                    <p className="text-xs text-slate-400">{enr.student?.admission_no}</p>
-                                                </td>
-                                                <td className="px-5 py-3">
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                        {STATUS_OPTIONS.map((st) => (
-                                                            <button
-                                                                key={st}
-                                                                type="button"
-                                                                onClick={() => updateRecord(enr.student_id, 'status', st)}
-                                                                className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize border transition ${
-                                                                    rec.status === st
-                                                                        ? 'bg-[#2e1065] text-white border-[#2e1065]'
-                                                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                                                                }`}
-                                                            >
-                                                                {st}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </td>
-                                                <td className="px-5 py-3">
-                                                    <input type="text" value={rec.remarks} onChange={(e) => updateRecord(enr.student_id, 'remarks', e.target.value)} placeholder="Optional note" className="w-full rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
+                    <form onSubmit={(e) => { e.preventDefault(); post('/teacher/attendance'); }}>
+                        <Card>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
+                                        <tr>
+                                            <th className="px-4 py-3.5">Roll #</th>
+                                            <th className="px-4 py-3.5">Student</th>
+                                            <th className="px-4 py-3.5">Status</th>
+                                            <th className="px-4 py-3.5">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                        {enrollments.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={4} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
+                                                    No students enrolled in this class section.
                                                 </td>
                                             </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {enrollments.length > 0 && (
-                            <div className="p-4 border-t border-slate-200 bg-slate-50/50 flex justify-end">
-                                <button type="submit" disabled={processing} className="rounded-xl bg-[#2e1065] px-5 py-2.5 text-xs font-semibold text-white hover:bg-purple-900 disabled:opacity-60">
-                                    {processing ? 'Saving...' : 'Save Attendance'}
-                                </button>
+                                        ) : (
+                                            enrollments.map((enr) => {
+                                                const rec = data.records.find((r) => r.student_id === enr.student_id) || { status: 'present', remarks: '' };
+                                                return (
+                                                    <tr key={enr.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                                        <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{enr.roll_number || '—'}</td>
+                                                        <td className="px-4 py-3">
+                                                            <p className="font-semibold text-slate-900 dark:text-white">{enr.student?.name}</p>
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">{enr.student?.admission_no}</p>
+                                                        </td>
+                                                        <td className="px-4 py-3">
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {STATUS_OPTIONS.map((st) => (
+                                                                    <button
+                                                                        key={st}
+                                                                        type="button"
+                                                                        onClick={() => updateRecord(enr.student_id, 'status', st)}
+                                                                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize border transition ${
+                                                                            rec.status === st
+                                                                                ? STATUS_ACTIVE_STYLES[st]
+                                                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                                                                        }`}
+                                                                    >
+                                                                        {st}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-3">
+                                                            <input
+                                                                type="text"
+                                                                value={rec.remarks}
+                                                                onChange={(e) => updateRecord(enr.student_id, 'remarks', e.target.value)}
+                                                                placeholder="Optional note"
+                                                                className="erp-input py-1.5 text-xs"
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })
+                                        )}
+                                    </tbody>
+                                </table>
                             </div>
-                        )}
+
+                            {enrollments.length > 0 && (
+                                <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        {(errors.records || errors.attendance_date) && (
+                                            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{errors.records || errors.attendance_date}</p>
+                                        )}
+                                    </div>
+                                    <Button type="submit" variant="violet" icon={Save} loading={processing}>
+                                        Save Attendance
+                                    </Button>
+                                </div>
+                            )}
+                        </Card>
                     </form>
                 </>
             )}
         </TeacherLayout>
     );
 }
-

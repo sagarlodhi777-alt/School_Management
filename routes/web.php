@@ -4,7 +4,10 @@ use App\Http\Controllers\Accountant\ExpenseController;
 use App\Http\Controllers\Accountant\FeeCategoryController;
 use App\Http\Controllers\Accountant\FeeStructureController;
 use App\Http\Controllers\Accountant\FinancialReportController;
+use App\Http\Controllers\Accountant\LibraryFineController as AccountantLibraryFineController;
+use App\Http\Controllers\Accountant\PayrollController as AccountantPayrollController;
 use App\Http\Controllers\Accountant\StudentFeeController;
+use App\Http\Controllers\Accountant\TransportFeeController as AccountantTransportFeeController;
 use App\Http\Controllers\Admin\AcademicSessionController;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
@@ -12,32 +15,66 @@ use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\ExamController as AdminExamController;
 use App\Http\Controllers\Admin\FeeOversightController;
 use App\Http\Controllers\Admin\HomeworkController as AdminHomeworkController;
+use App\Http\Controllers\Admin\LibraryCatalogController;
+use App\Http\Controllers\Admin\LibraryCirculationController;
+use App\Http\Controllers\Admin\LibraryDashboardController;
+use App\Http\Controllers\Admin\NotificationCenterController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\ReportCenterController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SystemHealthController;
+use App\Http\Controllers\Admin\TenantBrandingController;
+use App\Http\Controllers\Public\SchoolRegistrationController;
+use App\Http\Controllers\SuperAdmin\AuthController as SuperAdminAuthController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\Webhook\BillingWebhookController;
+use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
+use App\Http\Controllers\Admin\StaffAttendanceController as AdminStaffAttendanceController;
+use App\Http\Controllers\Admin\StaffController as AdminStaffController;
+use App\Http\Controllers\Admin\StaffDashboardController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TimetableController as AdminTimetableController;
+use App\Http\Controllers\Admin\TransportAllocationController;
+use App\Http\Controllers\Admin\TransportDashboardController;
+use App\Http\Controllers\Admin\TransportDriverController;
+use App\Http\Controllers\Admin\TransportRouteController;
+use App\Http\Controllers\Admin\TransportVehicleController;
 use App\Http\Controllers\Auth\AccountantAuthController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\ParentAuthController;
 use App\Http\Controllers\Auth\StudentAuthController;
 use App\Http\Controllers\Auth\TeacherAuthController;
+use App\Http\Controllers\LeaveReviewController;
 use App\Http\Controllers\PanelDashboardController;
+use App\Http\Controllers\UserNotificationController;
+use App\Http\Controllers\Parent\AcademicController as ParentAcademicController;
+use App\Http\Controllers\Parent\ChildController as ParentChildController;
+use App\Http\Controllers\Parent\CommunicationController as ParentCommunicationController;
+use App\Http\Controllers\Parent\FeeController as ParentFeeController;
+use App\Http\Controllers\Parent\LeaveRequestController as ParentLeaveRequestController;
+use App\Http\Controllers\Parent\LibraryController as ParentLibraryController;
+use App\Http\Controllers\Parent\TransportController as ParentTransportController;
 use App\Http\Controllers\Student\AttendanceController as StudentAttendanceController;
 use App\Http\Controllers\Student\ExamController as StudentExamController;
 use App\Http\Controllers\Student\HomeworkController as StudentHomeworkController;
+use App\Http\Controllers\Student\LibraryController as StudentLibraryController;
 use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\PortalController as StudentPortalController;
 use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
+use App\Http\Controllers\Student\TransportController as StudentTransportController;
 use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Teacher\ExamController as TeacherExamController;
 use App\Http\Controllers\Teacher\HomeworkController as TeacherHomeworkController;
+use App\Http\Controllers\Teacher\LibraryController as TeacherLibraryController;
 use App\Http\Controllers\Teacher\MyClassController;
 use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
+use App\Http\Controllers\Teacher\StaffPortalController as TeacherStaffPortalController;
 use App\Http\Controllers\Teacher\TimetableController as TeacherTimetableController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -49,6 +86,7 @@ $panels = [
     'teacher' => TeacherAuthController::class,
     'student' => StudentAuthController::class,
     'accountant' => AccountantAuthController::class,
+    'parent' => ParentAuthController::class,
 ];
 
 foreach ($panels as $panel => $controller) {
@@ -58,7 +96,9 @@ foreach ($panels as $panel => $controller) {
             Route::post('/login', [$controller, 'login'])->name('login.store');
 
             Route::get('/forgot-password', [$controller, 'showForgotPassword'])->name('password.request');
-            Route::post('/forgot-password', [$controller, 'sendResetLink'])->name('password.email');
+            Route::post('/forgot-password', [$controller, 'sendResetLink'])
+                ->middleware('throttle:5,1')
+                ->name('password.email');
 
             Route::get('/reset-password/{token}', [$controller, 'showResetPassword'])->name('password.reset');
             Route::post('/reset-password', [$controller, 'resetPassword'])->name('password.update');
@@ -190,6 +230,117 @@ Route::prefix('admin')->name('admin.')->middleware('auth.admin')->group(function
 
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    Route::prefix('transport')->name('transport.')->group(function () {
+        Route::get('/', [TransportDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/vehicles', [TransportVehicleController::class, 'index'])->name('vehicles.index');
+        Route::post('/vehicles', [TransportVehicleController::class, 'store'])->name('vehicles.store');
+        Route::put('/vehicles/{vehicle}', [TransportVehicleController::class, 'update'])->name('vehicles.update');
+        Route::delete('/vehicles/{vehicle}', [TransportVehicleController::class, 'destroy'])->name('vehicles.destroy');
+        Route::post('/maintenances', [TransportVehicleController::class, 'storeMaintenance'])->name('maintenances.store');
+        Route::put('/maintenances/{maintenance}', [TransportVehicleController::class, 'updateMaintenance'])->name('maintenances.update');
+
+        Route::get('/drivers', [TransportDriverController::class, 'index'])->name('drivers.index');
+        Route::post('/drivers', [TransportDriverController::class, 'store'])->name('drivers.store');
+        Route::put('/drivers/{driver}', [TransportDriverController::class, 'update'])->name('drivers.update');
+        Route::delete('/drivers/{driver}', [TransportDriverController::class, 'destroy'])->name('drivers.destroy');
+        Route::post('/drivers/{driver}/documents', [TransportDriverController::class, 'uploadDocument'])->name('drivers.documents.store');
+        Route::get('/driver-documents/{document}/download', [TransportDriverController::class, 'downloadDocument'])->name('drivers.documents.download');
+
+        Route::get('/routes', [TransportRouteController::class, 'index'])->name('routes.index');
+        Route::post('/routes', [TransportRouteController::class, 'store'])->name('routes.store');
+        Route::put('/routes/{route}', [TransportRouteController::class, 'update'])->name('routes.update');
+        Route::delete('/routes/{route}', [TransportRouteController::class, 'destroy'])->name('routes.destroy');
+        Route::post('/routes/{route}/stops', [TransportRouteController::class, 'storeStop'])->name('routes.stops.store');
+        Route::put('/stops/{stop}', [TransportRouteController::class, 'updateStop'])->name('stops.update');
+        Route::delete('/stops/{stop}', [TransportRouteController::class, 'destroyStop'])->name('stops.destroy');
+
+        Route::get('/allocations', [TransportAllocationController::class, 'index'])->name('allocations.index');
+        Route::post('/allocations', [TransportAllocationController::class, 'store'])->name('allocations.store');
+        Route::post('/allocations/{allocation}/deactivate', [TransportAllocationController::class, 'deactivate'])->name('allocations.deactivate');
+        Route::post('/allocations/{allocation}/generate-fee', [TransportAllocationController::class, 'generateFee'])->name('allocations.generate-fee');
+        Route::post('/fee-configs', [TransportAllocationController::class, 'storeFeeConfig'])->name('fee-configs.store');
+        Route::get('/reports', [TransportAllocationController::class, 'reports'])->name('reports.index');
+        Route::get('/reports/export-csv', [TransportAllocationController::class, 'exportCsv'])->name('reports.export-csv');
+    });
+
+    Route::prefix('staff')->name('staff.')->group(function () {
+        Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/', [AdminStaffController::class, 'index'])->name('index');
+        Route::post('/', [AdminStaffController::class, 'store'])->name('store');
+        Route::get('/{staff}', [AdminStaffController::class, 'show'])->whereNumber('staff')->name('show');
+        Route::put('/{staff}', [AdminStaffController::class, 'update'])->whereNumber('staff')->name('update');
+        Route::delete('/{staff}', [AdminStaffController::class, 'destroy'])->whereNumber('staff')->name('destroy');
+
+        Route::post('/{staff}/documents', [AdminStaffController::class, 'uploadDocument'])->name('documents.store');
+        Route::get('/documents/{document}/download', [AdminStaffController::class, 'downloadDocument'])->name('documents.download');
+        Route::delete('/documents/{document}', [AdminStaffController::class, 'deleteDocument'])->name('documents.destroy');
+
+        Route::post('/departments', [AdminStaffController::class, 'storeDepartment'])->name('departments.store');
+        Route::delete('/departments/{department}', [AdminStaffController::class, 'destroyDepartment'])->name('departments.destroy');
+        Route::post('/designations', [AdminStaffController::class, 'storeDesignation'])->name('designations.store');
+        Route::delete('/designations/{designation}', [AdminStaffController::class, 'destroyDesignation'])->name('designations.destroy');
+
+        Route::get('/attendance', [AdminStaffAttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('/attendance', [AdminStaffAttendanceController::class, 'store'])->name('attendance.store');
+        Route::get('/leaves', [AdminStaffAttendanceController::class, 'leaveIndex'])->name('leaves.index');
+        Route::post('/leave-types', [AdminStaffAttendanceController::class, 'storeLeaveType'])->name('leave-types.store');
+        Route::post('/leaves', [AdminStaffAttendanceController::class, 'applyLeave'])->name('leaves.apply');
+        Route::post('/leaves/{application}/approve', [AdminStaffAttendanceController::class, 'approveLeave'])->name('leaves.approve');
+        Route::post('/leaves/{application}/reject', [AdminStaffAttendanceController::class, 'rejectLeave'])->name('leaves.reject');
+    });
+
+    Route::prefix('payroll')->name('payroll.')->group(function () {
+        Route::get('/', [AdminPayrollController::class, 'index'])->name('index');
+        Route::post('/components', [AdminPayrollController::class, 'storeComponent'])->name('components.store');
+        Route::post('/structures/{staff}', [AdminPayrollController::class, 'saveSalaryStructure'])->name('structures.save');
+        Route::post('/generate', [AdminPayrollController::class, 'generate'])->name('generate');
+        Route::post('/{payroll}/approve', [AdminPayrollController::class, 'approve'])->name('approve');
+        Route::post('/{payroll}/pay', [AdminPayrollController::class, 'recordPayment'])->name('pay');
+        Route::get('/{payroll}/slip', [AdminPayrollController::class, 'salarySlip'])->name('slip');
+        Route::get('/export-csv', [AdminPayrollController::class, 'exportCsv'])->name('export-csv');
+    });
+
+    Route::prefix('library')->name('library.')->group(function () {
+        Route::get('/', [LibraryDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/settings', [LibraryDashboardController::class, 'settings'])->name('settings');
+        Route::post('/settings', [LibraryDashboardController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/reports', [LibraryDashboardController::class, 'reports'])->name('reports');
+        Route::get('/reports/export-csv', [LibraryDashboardController::class, 'exportCsv'])->name('reports.export-csv');
+
+        Route::get('/books', [LibraryCatalogController::class, 'index'])->name('books.index');
+        Route::post('/books', [LibraryCatalogController::class, 'storeBook'])->name('books.store');
+        Route::put('/books/{book}', [LibraryCatalogController::class, 'updateBook'])->name('books.update');
+        Route::delete('/books/{book}', [LibraryCatalogController::class, 'destroyBook'])->name('books.destroy');
+        Route::post('/books/{book}/copies', [LibraryCatalogController::class, 'storeCopy'])->name('copies.store');
+        Route::put('/copies/{copy}/condition', [LibraryCatalogController::class, 'updateCopyCondition'])->name('copies.condition');
+        Route::delete('/copies/{copy}', [LibraryCatalogController::class, 'destroyCopy'])->name('copies.destroy');
+        Route::post('/categories', [LibraryCatalogController::class, 'storeCategory'])->name('categories.store');
+        Route::delete('/categories/{category}', [LibraryCatalogController::class, 'destroyCategory'])->name('categories.destroy');
+        Route::post('/authors', [LibraryCatalogController::class, 'storeAuthor'])->name('authors.store');
+        Route::post('/publishers', [LibraryCatalogController::class, 'storePublisher'])->name('publishers.store');
+
+        Route::get('/members', [LibraryCirculationController::class, 'members'])->name('members.index');
+        Route::post('/members', [LibraryCirculationController::class, 'storeMember'])->name('members.store');
+        Route::put('/members/{membership}', [LibraryCirculationController::class, 'updateMemberStatus'])->name('members.update');
+
+        Route::get('/circulation', [LibraryCirculationController::class, 'issues'])->name('circulation.index');
+        Route::post('/issues', [LibraryCirculationController::class, 'issueBook'])->name('issues.store');
+        Route::post('/issues/{issue}/return', [LibraryCirculationController::class, 'returnBook'])->name('issues.return');
+        Route::post('/fines/{fine}/pay', [LibraryCirculationController::class, 'payFine'])->name('fines.pay');
+        Route::post('/fines/{fine}/waive', [LibraryCirculationController::class, 'waiveFine'])->name('fines.waive');
+        Route::post('/reservations/{reservation}/cancel', [LibraryCirculationController::class, 'cancelReservation'])->name('reservations.cancel');
+    });
+
+    Route::prefix('notification-center')->name('notification-center.')->group(function () {
+        Route::get('/', [NotificationCenterController::class, 'dashboard'])->name('dashboard');
+        Route::post('/broadcast', [NotificationCenterController::class, 'broadcast'])->name('broadcast');
+        Route::post('/templates', [NotificationCenterController::class, 'storeTemplate'])->name('templates.store');
+        Route::post('/templates/{template}/toggle', [NotificationCenterController::class, 'toggleTemplate'])->name('templates.toggle');
+        Route::post('/providers/{channel}', [NotificationCenterController::class, 'updateProvider'])->name('providers.update');
+        Route::post('/scheduled/{scheduled}/status', [NotificationCenterController::class, 'updateScheduledStatus'])->name('scheduled.status');
+        Route::post('/logs/{log}/retry', [NotificationCenterController::class, 'retryDelivery'])->name('logs.retry');
+    });
 });
 
 Route::prefix('accountant')->name('accountant.')->middleware('auth.accountant')->group(function () {
@@ -215,6 +366,13 @@ Route::prefix('accountant')->name('accountant.')->middleware('auth.accountant')-
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
     Route::get('/reports', [FinancialReportController::class, 'index'])->name('reports.index');
+    Route::get('/transport-fees', [AccountantTransportFeeController::class, 'index'])->name('transport-fees.index');
+    Route::post('/transport-fees/{allocation}/generate', [AccountantTransportFeeController::class, 'generate'])->name('transport-fees.generate');
+    Route::get('/payroll', [AccountantPayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll/{payroll}/pay', [AccountantPayrollController::class, 'recordPayment'])->name('payroll.pay');
+    Route::get('/payroll/{payroll}/slip', [AccountantPayrollController::class, 'salarySlip'])->name('payroll.slip');
+    Route::get('/library-fines', [AccountantLibraryFineController::class, 'index'])->name('library-fines.index');
+    Route::post('/library-fines/{fine}/pay', [AccountantLibraryFineController::class, 'pay'])->name('library-fines.pay');
 });
 
 Route::prefix('teacher')->name('teacher.')->middleware('auth.teacher')->group(function () {
@@ -240,6 +398,13 @@ Route::prefix('teacher')->name('teacher.')->middleware('auth.teacher')->group(fu
     });
 
     Route::get('/notifications', [TeacherNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/leave-requests/{leaveRequest}/review', [LeaveReviewController::class, 'reviewByTeacher'])->name('leave-requests.review');
+    Route::get('/my-hr', [TeacherStaffPortalController::class, 'index'])->name('my-hr.index');
+    Route::post('/my-hr/leaves', [TeacherStaffPortalController::class, 'applyLeave'])->name('my-hr.leaves.apply');
+    Route::get('/my-hr/payroll/{payroll}/slip', [TeacherStaffPortalController::class, 'salarySlip'])->name('my-hr.payroll.slip');
+    Route::get('/library', [TeacherLibraryController::class, 'index'])->name('library.index');
+    Route::post('/library/books/{book}/reserve', [TeacherLibraryController::class, 'reserve'])->name('library.reserve');
+    Route::post('/library/reservations/{reservation}/cancel', [TeacherLibraryController::class, 'cancelReservation'])->name('library.cancel');
 });
 
 Route::prefix('student')->name('student.')->middleware('auth.student')->group(function () {
@@ -256,4 +421,101 @@ Route::prefix('student')->name('student.')->middleware('auth.student')->group(fu
     Route::get('/homework/{homework}/attachment', [StudentHomeworkController::class, 'downloadAttachment'])->name('homework.attachment');
     Route::get('/exams', [StudentExamController::class, 'index'])->name('exams.index');
     Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/transport', [StudentTransportController::class, 'index'])->name('transport.index');
+    Route::get('/library', [StudentLibraryController::class, 'index'])->name('library.index');
+    Route::post('/library/books/{book}/reserve', [StudentLibraryController::class, 'reserve'])->name('library.reserve');
+    Route::post('/library/reservations/{reservation}/cancel', [StudentLibraryController::class, 'cancelReservation'])->name('library.cancel');
+});
+
+Route::post('/admin/leave-requests/{leaveRequest}/review', [LeaveReviewController::class, 'reviewByAdmin'])
+    ->middleware('auth.admin')
+    ->name('admin.leave-requests.review');
+
+Route::prefix('parent')->name('parent.')->middleware('auth.parent')->group(function () {
+    Route::get('/children', [ParentChildController::class, 'index'])->name('children.index');
+    Route::get('/profile/{student?}', [ParentChildController::class, 'show'])->name('profile');
+    Route::get('/documents/{document}/download', [ParentChildController::class, 'downloadDocument'])->name('documents.download');
+
+    Route::get('/attendance', [ParentAcademicController::class, 'attendance'])->name('attendance.index');
+    Route::get('/exams', [ParentAcademicController::class, 'exams'])->name('exams.index');
+    Route::get('/report-cards/{examination}', [ParentAcademicController::class, 'reportCard'])->name('report-cards.show');
+    Route::get('/homework', [ParentAcademicController::class, 'homework'])->name('homework.index');
+    Route::get('/homework/{homework}/attachment', [ParentAcademicController::class, 'downloadHomeworkAttachment'])->name('homework.attachment');
+    Route::get('/timetable', [ParentAcademicController::class, 'timetable'])->name('timetable.index');
+
+    Route::get('/fees', [ParentFeeController::class, 'index'])->name('fees.index');
+    Route::get('/fees/receipts/{payment}', [ParentFeeController::class, 'receipt'])->name('fees.receipt');
+
+    Route::get('/leave-requests', [ParentLeaveRequestController::class, 'index'])->name('leave-requests.index');
+    Route::post('/leave-requests', [ParentLeaveRequestController::class, 'store'])->name('leave-requests.store');
+    Route::post('/leave-requests/{leaveRequest}/cancel', [ParentLeaveRequestController::class, 'cancel'])->name('leave-requests.cancel');
+    Route::get('/leave-requests/{leaveRequest}/attachment', [ParentLeaveRequestController::class, 'downloadAttachment'])->name('leave-requests.attachment');
+
+    Route::get('/notifications', [ParentCommunicationController::class, 'notifications'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [ParentCommunicationController::class, 'markNotificationRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [ParentCommunicationController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
+
+    Route::get('/messages', [ParentCommunicationController::class, 'messages'])->name('messages.index');
+    Route::post('/messages', [ParentCommunicationController::class, 'storeMessage'])->name('messages.store');
+
+    Route::get('/events', [ParentCommunicationController::class, 'events'])->name('events.index');
+    Route::get('/transport', [ParentTransportController::class, 'index'])->name('transport.index');
+    Route::get('/library', [ParentLibraryController::class, 'index'])->name('library.index');
+});
+
+Route::prefix('notifications')->name('user-notifications.')->group(function () {
+    Route::get('/inbox', [UserNotificationController::class, 'inbox'])->name('inbox');
+    Route::post('/{notification}/read', [UserNotificationController::class, 'markRead'])->name('read');
+    Route::post('/{notification}/unread', [UserNotificationController::class, 'markUnread'])->name('unread');
+    Route::post('/read-all', [UserNotificationController::class, 'markAllRead'])->name('read-all');
+    Route::delete('/{notification}', [UserNotificationController::class, 'destroy'])->name('destroy');
+    Route::post('/preferences', [UserNotificationController::class, 'savePreference'])->name('preferences.save');
+});
+
+Route::prefix('reports')->name('reports-center.')->group(function () {
+    Route::get('/center', [ReportCenterController::class, 'index'])->name('index');
+    Route::post('/generate', [ReportCenterController::class, 'generate'])->middleware('throttle:30,1')->name('generate');
+    Route::get('/history/{report}/download', [ReportCenterController::class, 'download'])->middleware('throttle:30,1')->name('history.download');
+    Route::delete('/history/{report}', [ReportCenterController::class, 'destroyHistory'])->name('history.destroy');
+});
+
+Route::prefix('admin/reports')->middleware('auth.admin')->name('admin.reports-center.')->group(function () {
+    Route::post('/schedules', [ReportCenterController::class, 'storeSchedule'])->name('schedules.store');
+    Route::post('/schedules/{schedule}/toggle', [ReportCenterController::class, 'toggleSchedule'])->name('schedules.toggle');
+    Route::post('/retention', [ReportCenterController::class, 'updateRetention'])->name('retention.update');
+});
+
+Route::prefix('admin/system-health')->middleware('auth.admin')->name('admin.system-health.')->group(function () {
+    Route::get('/', [SystemHealthController::class, 'index'])->name('index');
+    Route::post('/backup', [SystemHealthController::class, 'createBackup'])->name('backup.create');
+    Route::get('/backups/{backup}/download', [SystemHealthController::class, 'downloadBackup'])->name('backup.download');
+});
+
+Route::prefix('admin/tenant-settings')->middleware('auth.admin')->name('admin.tenant-settings.')->group(function () {
+    Route::get('/', [TenantBrandingController::class, 'index'])->name('index');
+    Route::post('/branding', [TenantBrandingController::class, 'updateBranding'])->name('branding.update');
+    Route::post('/support', [TenantBrandingController::class, 'storeTicket'])->name('support.store');
+});
+
+Route::get('/register-school', [SchoolRegistrationController::class, 'show'])->name('register-school.show');
+Route::post('/register-school', [SchoolRegistrationController::class, 'store'])->middleware('throttle:10,1')->name('register-school.store');
+
+Route::post('/webhooks/razorpay', [BillingWebhookController::class, 'handleRazorpay'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])
+    ->name('webhooks.razorpay');
+
+Route::prefix('super-admin')->name('super-admin.')->group(function () {
+    Route::middleware('guest.super_admin')->group(function () {
+        Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
+    });
+
+    Route::middleware('auth.super_admin')->group(function () {
+        Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+        Route::post('/tenants/{tenant}/status', [SuperAdminDashboardController::class, 'updateTenantStatus'])->name('tenants.status');
+        Route::post('/tenants/{tenant}/subscription', [SuperAdminDashboardController::class, 'assignSubscription'])->name('tenants.subscription');
+        Route::post('/plans', [SuperAdminDashboardController::class, 'storePlan'])->name('plans.store');
+        Route::post('/tickets/{ticket}/reply', [SuperAdminDashboardController::class, 'replyTicket'])->name('tickets.reply');
+    });
 });

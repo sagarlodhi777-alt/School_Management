@@ -49,20 +49,20 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
             title: 'Total Billed (Net)',
             value: stats.totalFees,
             icon: Wallet,
-            gradientBg: 'from-blue-50/75 via-white to-white',
+            gradientBg: 'from-blue-50/75 via-white to-white dark:via-slate-900 dark:to-slate-900',
             iconGradient: 'from-[#2563EB] to-[#3B82F6]',
             iconShadow: 'shadow-blue-500/25',
             hoverBorder: 'hover:border-blue-300/80',
             hoverShadow: 'hover:shadow-[0_12px_28px_-8px_rgba(37,99,235,0.18)]',
             orbColor: 'bg-[#2563EB]/[0.06]',
-            valueColor: 'text-[#0F172A]',
+            valueColor: 'text-[#0F172A] dark:text-white',
             caption: 'Net fee receivables',
         },
         {
             title: 'Total Collected',
             value: stats.totalCollected,
             icon: CheckCircle2,
-            gradientBg: 'from-emerald-50/75 via-white to-white',
+            gradientBg: 'from-emerald-50/75 via-white to-white dark:via-slate-900 dark:to-slate-900',
             iconGradient: 'from-[#10B981] to-[#059669]',
             iconShadow: 'shadow-emerald-500/25',
             hoverBorder: 'hover:border-emerald-300/80',
@@ -75,7 +75,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
             title: 'Pending Fees',
             value: stats.pendingFees,
             icon: Clock,
-            gradientBg: 'from-rose-50/75 via-white to-white',
+            gradientBg: 'from-rose-50/75 via-white to-white dark:via-slate-900 dark:to-slate-900',
             iconGradient: 'from-[#E11D48] to-[#F43F5E]',
             iconShadow: 'shadow-rose-500/25',
             hoverBorder: 'hover:border-rose-300/80',
@@ -88,7 +88,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
             title: "Today's Collection",
             value: stats.todayCollection,
             icon: TrendingUp,
-            gradientBg: 'from-teal-50/75 via-white to-white',
+            gradientBg: 'from-teal-50/75 via-white to-white dark:via-slate-900 dark:to-slate-900',
             iconGradient: 'from-[#0F766E] to-[#14B8A6]',
             iconShadow: 'shadow-teal-500/25',
             hoverBorder: 'hover:border-teal-300/80',
@@ -127,7 +127,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
 
                             <div className="relative flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400">
                                         {card.title}
                                     </p>
                                     <p
@@ -149,7 +149,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                             </div>
 
                             <div className="relative mt-4 pt-3 border-t border-slate-200/60">
-                                <span className="text-xs font-medium text-[#64748B]">
+                                <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">
                                     {card.caption}
                                 </span>
                             </div>
@@ -163,7 +163,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                 {/* Collection Rate + Monthly Summary + Actions */}
                 <div
                     style={{ animationDelay: '220ms' }}
-                    className="lg:col-span-5 rounded-[20px] border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_8px_24px_-6px_rgba(15,23,42,0.05)] flex flex-col justify-between space-y-6 animate-erp-fade-up"
+                    className="lg:col-span-5 rounded-[20px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_8px_24px_-6px_rgba(15,23,42,0.05)] flex flex-col justify-between space-y-6 animate-erp-fade-up"
                 >
                     {/* Collection Rate Widget */}
                     <div className="space-y-4">
@@ -173,10 +173,10 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                                     <Percent className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-base font-bold text-[#0F172A]">
+                                    <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
                                         Collection Rate
                                     </h2>
-                                    <p className="text-xs text-[#64748B]">
+                                    <p className="text-xs text-[#64748B] dark:text-slate-400">
                                         Collected vs. pending tuition &amp; fees
                                     </p>
                                 </div>
@@ -224,7 +224,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
 
                     {/* Monthly Financial Summary */}
                     <div className="pt-5 border-t border-slate-100">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-[#64748B] mb-3.5">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-400 mb-3.5">
                             Monthly Summary
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -277,9 +277,9 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                         </Link>
                         <Link
                             href="/accountant/expenses"
-                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-200"
+                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-200"
                         >
-                            <Receipt className="h-4 w-4 shrink-0 text-[#64748B]" />
+                            <Receipt className="h-4 w-4 shrink-0 text-[#64748B] dark:text-slate-400" />
                             <span>Add Expense</span>
                         </Link>
                     </div>
@@ -288,18 +288,18 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                 {/* Recent Fee Receipts */}
                 <div
                     style={{ animationDelay: '280ms' }}
-                    className="lg:col-span-7 rounded-[20px] border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.03),0_8px_24px_-6px_rgba(15,23,42,0.05)] overflow-hidden flex flex-col animate-erp-fade-up"
+                    className="lg:col-span-7 rounded-[20px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_8px_24px_-6px_rgba(15,23,42,0.05)] overflow-hidden flex flex-col animate-erp-fade-up"
                 >
-                    <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E] border border-teal-100">
                                 <Receipt className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="text-base font-bold text-[#0F172A] truncate">
+                                <h2 className="text-base font-bold text-[#0F172A] dark:text-white truncate">
                                     Recent Fee Receipts
                                 </h2>
-                                <p className="text-xs text-[#64748B] truncate">
+                                <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                                     Latest student fee payments &amp; receipts
                                 </p>
                             </div>
@@ -315,16 +315,16 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                         </Link>
                     </div>
 
-                    <div className="flex-1 divide-y divide-slate-100">
+                    <div className="flex-1 divide-y divide-slate-100 dark:divide-slate-800">
                         {recentPayments.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
                                     <Receipt className="h-6 w-6" />
                                 </div>
-                                <p className="text-sm font-semibold text-[#0F172A]">
+                                <p className="text-sm font-semibold text-[#0F172A] dark:text-white">
                                     No payments recorded yet.
                                 </p>
-                                <p className="mt-1 text-xs text-[#64748B] max-w-xs">
+                                <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400 max-w-xs">
                                     Collect a student fee payment to generate receipts and track incoming revenue here.
                                 </p>
                             </div>
@@ -333,7 +333,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                                 <Link
                                     key={pay.id}
                                     href={`/accountant/payments/${pay.id}/receipt`}
-                                    className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors group"
+                                    className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:bg-slate-800/50 transition-colors group"
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         <div className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs font-bold text-[#0F766E] border border-teal-100">
@@ -341,16 +341,16 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
                                         </div>
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2">
-                                                <p className="text-sm font-semibold text-[#0F172A] truncate group-hover:text-[#0F766E] transition-colors">
+                                                <p className="text-sm font-semibold text-[#0F172A] dark:text-white truncate group-hover:text-[#0F766E] transition-colors">
                                                     {pay.student?.name || 'Student'}
                                                 </p>
                                                 {pay.student?.admission_no && (
-                                                    <span className="hidden sm:inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                                                    <span className="hidden sm:inline-block rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B] dark:text-slate-400">
                                                         {pay.student.admission_no}
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-xs text-[#64748B] truncate mt-0.5">
+                                            <p className="text-xs text-[#64748B] dark:text-slate-400 truncate mt-0.5">
                                                 {pay.receipt_number}
                                                 {pay.student_fee?.title ? ` · ${pay.student_fee.title}` : ''}
                                                 {pay.payment_date ? ` · ${pay.payment_date}` : ''}
@@ -360,7 +360,7 @@ export default function AccountantDashboard({ user, stats, recentPayments = [] }
 
                                     <div className="flex items-center gap-2.5 shrink-0">
                                         {(pay.status || pay.payment_method) && (
-                                            <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#64748B]">
+                                            <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#64748B] dark:text-slate-400">
                                                 {pay.status || pay.payment_method}
                                             </span>
                                         )}

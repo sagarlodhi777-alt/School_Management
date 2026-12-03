@@ -66,6 +66,23 @@ class AttendanceController extends Controller
 
         abort_unless($allowed, 403, 'You are not assigned to mark attendance for this class/section.');
 
+        $enrolledStudentIds = StudentEnrollment::query()
+            ->where('academic_year_id', $data['academic_year_id'])
+            ->where('school_class_id', $data['school_class_id'])
+            ->where('section_id', $data['section_id'])
+            ->where('status', 'enrolled')
+            ->pluck('student_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        foreach ($data['records'] as $record) {
+            abort_unless(
+                in_array((int) $record['student_id'], $enrolledStudentIds, true),
+                403,
+                'One or more students are not enrolled in this class/section.'
+            );
+        }
+
         DB::transaction(function () use ($data, $teacher): void {
             foreach ($data['records'] as $record) {
                 StudentAttendance::updateOrCreate(

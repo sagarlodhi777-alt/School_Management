@@ -111,5 +111,33 @@ export const PANELS = {
             orbTwo: 'bg-[#14B8A6]/15',
         },
     },
+    parent: {
+        key: 'parent',
+        label: 'Parent Portal',
+        subtitle: 'Family Overview, Attendance, Fees & Progress',
+        badge: 'Guardian Access',
+        loginPath: '/parent/login',
+        forgotPath: '/parent/forgot-password',
+        resetPath: '/parent/reset-password',
+        logoutPath: '/parent/logout',
+        dashboardPath: '/parent/dashboard',
+        highlights: [
+            'Monitor attendance, homework & published results',
+            'Track fee balances & download official receipts',
+            'Submit leave requests & message class teachers',
+        ],
+        theme: {
+            pageBg: 'bg-[#070B19]',
+            panelGradient: 'from-[#070B19] via-[#0B1120] to-[#1E293B]',
+            accentBg: 'bg-amber-600 hover:bg-amber-500 focus:ring-amber-500',
+            accentText: 'text-amber-400 hover:text-amber-300',
+            accentLightText: 'text-amber-600 hover:text-amber-500',
+            badgeBg: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
+            ringFocus: 'focus:border-amber-500 focus:ring-amber-500/20',
+            cardBorder: 'border-amber-900/50',
+            orbOne: 'bg-amber-500/20',
+            orbTwo: 'bg-yellow-500/15',
+        },
+    },
 };
 

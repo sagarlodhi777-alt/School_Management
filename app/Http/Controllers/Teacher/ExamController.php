@@ -67,10 +67,32 @@ class ExamController extends Controller
         $teacher = Auth::guard('teacher')->user();
         abort_unless((int) $schedule->teacher_id === (int) $teacher->id, 403);
 
+        $schedule->loadMissing('examination:id,academic_year_id,results_published');
+        abort_if(
+            $schedule->marks_status === 'approved' || $schedule->examination?->results_published,
+            403,
+            'Approved or published marks cannot be modified.'
+        );
+
         $data = $request->validated();
         $fullMarks = (float) $schedule->full_marks;
 
+        $enrolledStudentIds = StudentEnrollment::query()
+            ->where('academic_year_id', $schedule->examination->academic_year_id)
+            ->where('school_class_id', $schedule->school_class_id)
+            ->where('section_id', $schedule->section_id)
+            ->where('status', 'enrolled')
+            ->pluck('student_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         foreach ($data['marks'] as $entry) {
+            abort_unless(
+                in_array((int) $entry['student_id'], $enrolledStudentIds, true),
+                403,
+                'One or more students are not enrolled in this exam schedule.'
+            );
+
             if ((float) $entry['marks_obtained'] > $fullMarks) {
                 throw ValidationException::withMessages([
                     'marks' => "Marks cannot exceed full marks ({$fullMarks}).",

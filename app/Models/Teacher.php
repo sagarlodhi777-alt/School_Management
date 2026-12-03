@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasPanelAuthentication;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -76,5 +77,10 @@ class Teacher extends Authenticatable
     public function attendances(): HasMany
     {
         return $this->hasMany(TeacherAttendance::class);
+    }
+
+    public function staff(): HasOne
+    {
+        return $this->hasOne(Staff::class, 'teacher_id');
     }
 }

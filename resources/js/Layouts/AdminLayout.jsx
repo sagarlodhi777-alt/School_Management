@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useSidebarScroll } from '../hooks/useSidebarScroll';
+import ThemeToggle from '../Components/UI/ThemeToggle';
 import {
     AlertCircle,
     Award,
     BarChart3,
     Bell,
     BookOpen,
+    Briefcase,
+    Bus,
     Calendar,
     CalendarRange,
     CheckCircle2,
+    ChevronDown,
     ClipboardCheck,
     Clock,
     FolderKanban,
@@ -18,6 +22,9 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Route,
     School,
     Settings,
     ShieldCheck,
@@ -83,11 +90,48 @@ const NAV_GROUPS = [
         ],
     },
     {
+        label: 'Transport Management',
+        items: [
+            { label: 'Transport Dashboard', href: '/admin/transport', icon: Bus },
+            { label: 'Vehicles & Maintenance', href: '/admin/transport/vehicles', icon: Bus },
+            { label: 'Drivers & Documents', href: '/admin/transport/drivers', icon: UserCheck },
+            { label: 'Routes & Stops', href: '/admin/transport/routes', icon: Route },
+            { label: 'Student Allocations', href: '/admin/transport/allocations', icon: Users },
+            { label: 'Transport Reports', href: '/admin/transport/reports', icon: BarChart3 },
+        ],
+    },
+    {
+        label: 'Staff & Payroll',
+        items: [
+            { label: 'Staff Dashboard', href: '/admin/staff/dashboard', icon: Briefcase },
+            { label: 'Staff Directory', href: '/admin/staff', icon: Users },
+            { label: 'Staff Attendance', href: '/admin/staff/attendance', icon: ClipboardCheck },
+            { label: 'Staff Leaves', href: '/admin/staff/leaves', icon: CalendarRange },
+            { label: 'Monthly Payroll', href: '/admin/payroll', icon: BarChart3 },
+        ],
+    },
+    {
+        label: 'Library Management',
+        items: [
+            { label: 'Library Dashboard', href: '/admin/library', icon: BookOpen },
+            { label: 'Books & Inventory', href: '/admin/library/books', icon: Layers },
+            { label: 'Library Members', href: '/admin/library/members', icon: Users },
+            { label: 'Issue, Return & Fines', href: '/admin/library/circulation', icon: ClipboardCheck },
+            { label: 'Library Reports', href: '/admin/library/reports', icon: BarChart3 },
+            { label: 'Library Settings', href: '/admin/library/settings', icon: Settings },
+        ],
+    },
+    {
         label: 'Communication & System',
         items: [
-            { label: 'Notifications', href: '/admin/notifications', icon: Bell },
+            { label: 'Notification Center', href: '/admin/notification-center', icon: Bell },
+            { label: 'My Inbox', href: '/notifications/inbox', icon: Bell },
+            { label: 'Broadcast Notices', href: '/admin/notifications', icon: Bell },
+            { label: 'Reports & PDF Center', href: '/reports/center', icon: BarChart3 },
             { label: 'Reports & Analytics', href: '/admin/reports', icon: BarChart3 },
             { label: 'System Settings', href: '/admin/settings', icon: Settings },
+            { label: 'School Branding & Plan', href: '/admin/tenant-settings', icon: Settings },
+            { label: 'System Health & Backups', href: '/admin/system-health', icon: Settings },
         ],
     },
 ];
@@ -122,6 +166,7 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
     const { url, props } = usePage();
     const { adminUser, flash } = props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [collapsed, setCollapsed] = useState(false);
     const navRef = useSidebarScroll('admin_sidebar_scroll');
 
     const activeHref = useMemo(() => getActiveNavHref(url), [url]);
@@ -149,13 +194,13 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
                         </div>
                     </div>
                     <div>
-                        <div className="flex items-center gap-1.5">
+                        <div className={`flex items-center gap-1.5 ${collapsed ? 'lg:hidden' : ''}`}>
                             <p className="text-[15px] font-bold tracking-tight text-white">SchoolOS</p>
                             <span className="rounded-md bg-[#2563EB]/20 border border-[#2563EB]/30 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-300">
                                 ERP
                             </span>
                         </div>
-                        <p className="text-[11px] font-medium text-slate-400">Admin Console</p>
+                        <p className={`text-[11px] font-medium text-slate-400 ${collapsed ? 'lg:hidden' : ''}`}>Admin Console</p>
                     </div>
                 </Link>
                 <button
@@ -176,7 +221,7 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
             >
                 {NAV_GROUPS.map((group) => (
                     <div key={group.label}>
-                        <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                        <p className={`px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 ${collapsed ? 'lg:hidden' : ''}`}>
                             {group.label}
                         </p>
                         <div className="mt-2 space-y-1">
@@ -188,9 +233,10 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        title={item.label}
                                         onClick={() => setSidebarOpen(false)}
                                         aria-current={active ? 'page' : undefined}
-                                        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
+                                        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${
                                             active
                                                 ? 'bg-gradient-to-r from-[#2563EB]/25 via-[#4F46E5]/15 to-transparent text-white shadow-[inset_0_0_0_1px_rgba(37,99,235,0.35),0_4px_16px_-4px_rgba(6,182,212,0.22)]'
                                                 : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
@@ -211,7 +257,7 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
                                                     : 'text-slate-400 group-hover:text-blue-300'
                                             }`}
                                         />
-                                        <span className="truncate">{item.label}</span>
+                                        <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{item.label}</span>
                                     </Link>
                                 );
                             })}
@@ -250,9 +296,9 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
         <>
             <Head title={title} />
 
-            <div className="min-h-screen bg-[#F5F7FC] text-[#111827] flex">
+            <div className="min-h-screen bg-[#F5F7FC] text-[#111827] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
-                <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
+                <aside className={`hidden lg:block ${collapsed ? 'lg:w-20' : 'lg:w-64'} lg:shrink-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200`}>
                     <SidebarContent />
                 </aside>
 
@@ -271,35 +317,49 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
 
                 {/* Main Content */}
                 <div className="flex-1 min-w-0 flex flex-col">
-                    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-                        <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                    <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+                        <div className="px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarOpen(true)}
                                     aria-label="Open navigation"
-                                    className="lg:hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-[#111827] transition-colors"
+                                    className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
                                 >
                                     <Menu className="h-5 w-5" />
                                 </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setCollapsed((c) => !c)}
+                                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                    className="hidden lg:inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                                >
+                                    {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+                                </button>
                                 <div className="min-w-0">
-                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#111827] truncate">
+                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#111827] dark:text-white truncate">
                                         {title}
                                     </h1>
                                     {subtitle && (
-                                        <p className="text-xs sm:text-sm text-[#64748B] truncate mt-0.5">
+                                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 truncate mt-0.5">
                                             {subtitle}
                                         </p>
                                     )}
                                 </div>
                             </div>
 
-                            {(headerBadge || actions) && (
-                                <div className="flex items-center gap-2.5 shrink-0">
-                                    {headerBadge}
-                                    {actions}
-                                </div>
-                            )}
+                            <div className="flex items-center gap-2 shrink-0">
+                                {headerBadge}
+                                <Link
+                                    href="/admin/notifications"
+                                    aria-label="Notifications"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                                >
+                                    <Bell className="h-4 w-4" />
+                                </Link>
+                                <ThemeToggle />
+                                {actions}
+                            </div>
                         </div>
                     </header>
 

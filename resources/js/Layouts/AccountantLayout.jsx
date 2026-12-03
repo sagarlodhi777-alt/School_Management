@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useSidebarScroll } from '../hooks/useSidebarScroll';
+import ThemeToggle from '../Components/UI/ThemeToggle';
 import {
     AlertCircle,
     BarChart3,
+    Bus,
     CheckCircle2,
     CreditCard,
     FolderKanban,
@@ -21,7 +23,12 @@ const NAV_ITEMS = [
     { label: 'Fee Categories', href: '/accountant/fee-categories', icon: FolderKanban },
     { label: 'Fee Structures', href: '/accountant/fee-structures', icon: Layers },
     { label: 'Student Fees & Collect', href: '/accountant/student-fees', icon: CreditCard },
+    { label: 'Transport Fees', href: '/accountant/transport-fees', icon: Bus },
+    { label: 'Staff Payroll', href: '/accountant/payroll', icon: CreditCard },
+    { label: 'Library Fines', href: '/accountant/library-fines', icon: Receipt },
+    { label: 'Notifications', href: '/notifications/inbox', icon: BarChart3 },
     { label: 'Expenses', href: '/accountant/expenses', icon: Receipt },
+    { label: 'Reports & PDF Center', href: '/reports/center', icon: BarChart3 },
     { label: 'Financial Reports', href: '/accountant/reports', icon: BarChart3 },
 ];
 
@@ -183,7 +190,7 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
         <>
             <Head title={title} />
 
-            <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] flex">
+            <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
                     <SidebarContent />
@@ -204,35 +211,34 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
 
                 {/* Main Content */}
                 <div className="flex-1 min-w-0 flex flex-col">
-                    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+                    <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
                         <div className="px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarOpen(true)}
                                     aria-label="Open navigation"
-                                    className="lg:hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-[#0F172A] transition-colors"
+                                    className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
                                 >
                                     <Menu className="h-5 w-5" />
                                 </button>
                                 <div className="min-w-0">
-                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] truncate">
+                                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] dark:text-white truncate">
                                         {title}
                                     </h1>
                                     {subtitle && (
-                                        <p className="text-xs sm:text-sm text-[#64748B] truncate mt-0.5">
+                                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 truncate mt-0.5">
                                             {subtitle}
                                         </p>
                                     )}
                                 </div>
                             </div>
 
-                            {(headerBadge || actions) && (
-                                <div className="flex items-center gap-2.5 shrink-0">
-                                    {headerBadge}
-                                    {actions}
-                                </div>
-                            )}
+                            <div className="flex items-center gap-2 shrink-0">
+                                {headerBadge}
+                                <ThemeToggle />
+                                {actions}
+                            </div>
                         </div>
                     </header>
 

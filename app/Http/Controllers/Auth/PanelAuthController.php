@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\PanelForgotPasswordRequest;
 use App\Http\Requests\Auth\PanelLoginRequest;
 use App\Http\Requests\Auth\PanelResetPasswordRequest;
+use App\Models\LoginActivity;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,14 @@ abstract class PanelAuthController extends Controller
 
         if ($user && Hash::check($password, $user->password) && ! $user->isActive()) {
             RateLimiter::hit($request->throttleKey($this->panel));
+            LoginActivity::create([
+                'guard' => $this->panel,
+                'user_id' => $user->id,
+                'email' => $email,
+                'ip_address' => $request->ip(),
+                'user_agent' => Str::limit((string) $request->userAgent(), 450),
+                'status' => 'inactive',
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => 'Your account is currently inactive. Please contact the administrator.',
@@ -67,6 +76,14 @@ abstract class PanelAuthController extends Controller
 
         if (! $authenticated) {
             RateLimiter::hit($request->throttleKey($this->panel));
+            LoginActivity::create([
+                'guard' => $this->panel,
+                'user_id' => $user?->id,
+                'email' => $email,
+                'ip_address' => $request->ip(),
+                'user_agent' => Str::limit((string) $request->userAgent(), 450),
+                'status' => 'failed',
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -74,6 +91,15 @@ abstract class PanelAuthController extends Controller
         }
 
         RateLimiter::clear($request->throttleKey($this->panel));
+
+        LoginActivity::create([
+            'guard' => $this->panel,
+            'user_id' => Auth::guard($this->panel)->id(),
+            'email' => $email,
+            'ip_address' => $request->ip(),
+            'user_agent' => Str::limit((string) $request->userAgent(), 450),
+            'status' => 'success',
+        ]);
 
         $request->session()->regenerate();
 

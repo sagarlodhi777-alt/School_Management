@@ -6,6 +6,8 @@ use App\Notifications\PanelResetPasswordNotification;
 
 trait HasPanelAuthentication
 {
+    use BelongsToTenant;
+
     public function isActive(): bool
     {
         return $this->status === 'active';

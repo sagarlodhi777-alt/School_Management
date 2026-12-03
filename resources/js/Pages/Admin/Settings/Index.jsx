@@ -1,5 +1,9 @@
 import { useForm } from '@inertiajs/react';
+import { Building2, Save, Sliders } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import Button from '../../../Components/UI/Button';
+import { Card, CardHeader } from '../../../Components/UI/Card';
+import FormField from '../../../Components/UI/FormField';
 
 export default function AdminSettings({ settings }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -14,56 +18,106 @@ export default function AdminSettings({ settings }) {
     });
 
     return (
-        <AdminLayout title="System Settings" subtitle="Configure school profile, academic thresholds, and general preferences">
-            <form onSubmit={(e) => { e.preventDefault(); post('/admin/settings'); }} className="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-                <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">School Profile</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">School Name *</label>
-                        <input type="text" value={data.school_name} onChange={(e) => setData('school_name', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                        {errors.school_name && <p className="mt-1 text-xs text-rose-600">{errors.school_name}</p>}
+        <AdminLayout
+            title="System Settings"
+            subtitle="Configure school profile, academic thresholds, and general preferences"
+        >
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    post('/admin/settings');
+                }}
+                className="max-w-3xl space-y-6 animate-erp-fade-up"
+            >
+                <Card>
+                    <CardHeader icon={Building2} title="School Profile" subtitle="Official institution details used across portals and reports" />
+                    <div className="p-5 sm:p-6 grid sm:grid-cols-2 gap-4">
+                        <FormField label="School Name" htmlFor="school_name" required error={errors.school_name}>
+                            <input
+                                id="school_name"
+                                type="text"
+                                value={data.school_name}
+                                onChange={(e) => setData('school_name', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="School Code" htmlFor="school_code" error={errors.school_code}>
+                            <input
+                                id="school_code"
+                                type="text"
+                                value={data.school_code}
+                                onChange={(e) => setData('school_code', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="Official Email" htmlFor="school_email" error={errors.school_email}>
+                            <input
+                                id="school_email"
+                                type="email"
+                                value={data.school_email}
+                                onChange={(e) => setData('school_email', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="Phone" htmlFor="school_phone" error={errors.school_phone}>
+                            <input
+                                id="school_phone"
+                                type="text"
+                                value={data.school_phone}
+                                onChange={(e) => setData('school_phone', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="Principal Name" htmlFor="principal_name" error={errors.principal_name}>
+                            <input
+                                id="principal_name"
+                                type="text"
+                                value={data.principal_name}
+                                onChange={(e) => setData('principal_name', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="Address" htmlFor="school_address" error={errors.school_address}>
+                            <input
+                                id="school_address"
+                                type="text"
+                                value={data.school_address}
+                                onChange={(e) => setData('school_address', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
                     </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">School Code</label>
-                        <input type="text" value={data.school_code} onChange={(e) => setData('school_code', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Official Email</label>
-                        <input type="email" value={data.school_email} onChange={(e) => setData('school_email', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
-                        <input type="text" value={data.school_phone} onChange={(e) => setData('school_phone', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Principal Name</label>
-                        <input type="text" value={data.principal_name} onChange={(e) => setData('principal_name', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
-                        <input type="text" value={data.school_address} onChange={(e) => setData('school_address', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-                    </div>
-                </div>
+                </Card>
 
-                <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 pt-2">Academic &amp; General Settings</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Currency Symbol</label>
-                        <input type="text" value={data.currency_symbol} onChange={(e) => setData('currency_symbol', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                <Card>
+                    <CardHeader icon={Sliders} title="Academic & General Settings" subtitle="Thresholds and currency formatting" />
+                    <div className="p-5 sm:p-6 grid sm:grid-cols-2 gap-4">
+                        <FormField label="Currency Symbol" htmlFor="currency_symbol" error={errors.currency_symbol}>
+                            <input
+                                id="currency_symbol"
+                                type="text"
+                                value={data.currency_symbol}
+                                onChange={(e) => setData('currency_symbol', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
+                        <FormField label="Minimum Attendance %" htmlFor="attendance_min_percentage" error={errors.attendance_min_percentage}>
+                            <input
+                                id="attendance_min_percentage"
+                                type="number"
+                                value={data.attendance_min_percentage}
+                                onChange={(e) => setData('attendance_min_percentage', e.target.value)}
+                                className="erp-input"
+                            />
+                        </FormField>
                     </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Minimum Attendance %</label>
-                        <input type="number" value={data.attendance_min_percentage} onChange={(e) => setData('attendance_min_percentage', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                    <div className="px-5 sm:px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                        <Button type="submit" loading={processing} icon={Save}>
+                            {processing ? 'Saving...' : 'Save Settings'}
+                        </Button>
                     </div>
-                </div>
-
-                <div className="flex justify-end pt-2">
-                    <button type="submit" disabled={processing} className="rounded-xl bg-[#0b1736] px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-900 disabled:opacity-60">
-                        {processing ? 'Saving...' : 'Save Settings'}
-                    </button>
-                </div>
+                </Card>
             </form>
         </AdminLayout>
     );
 }
-

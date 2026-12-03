@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\UserNotification;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
@@ -42,6 +44,28 @@ class HandleInertiaRequests extends Middleware
                 'status' => fn () => $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'currentTenant' => function () {
+                $t = TenantContext::tenant();
+
+                return $t ? [
+                    'id' => $t->id,
+                    'name' => $t->name,
+                    'code' => $t->code,
+                    'status' => $t->status,
+                    'primary_color' => $t->primary_color,
+                    'secondary_color' => $t->secondary_color,
+                    'logo_path' => $t->logo_path,
+                ] : null;
+            },
+            'superAdminUser' => function () {
+                $sa = Auth::guard('super_admin')->user();
+
+                return $sa ? [
+                    'id' => $sa->id,
+                    'name' => $sa->name,
+                    'email' => $sa->email,
+                ] : null;
+            },
             'adminUser' => function () {
                 $admin = Auth::guard('admin')->user();
 
@@ -87,6 +111,30 @@ class HandleInertiaRequests extends Middleware
                     'admission_no' => $student->admission_no,
                     'status' => $student->status,
                 ] : null;
+            },
+            'parentUser' => function () {
+                $parent = Auth::guard('parent')->user();
+
+                return $parent ? [
+                    'id' => $parent->id,
+                    'name' => $parent->name,
+                    'email' => $parent->email,
+                    'phone' => $parent->phone,
+                    'occupation' => $parent->occupation,
+                    'status' => $parent->status,
+                ] : null;
+            },
+            'unreadNotificationsCount' => function () {
+                foreach (['admin', 'teacher', 'student', 'parent', 'accountant'] as $guard) {
+                    if (Auth::guard($guard)->check()) {
+                        return UserNotification::where('recipient_type', $guard)
+                            ->where('recipient_id', Auth::guard($guard)->id())
+                            ->where('is_read', false)
+                            ->count();
+                    }
+                }
+
+                return 0;
             },
         ];
     }

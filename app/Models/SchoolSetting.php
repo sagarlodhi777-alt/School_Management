@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class SchoolSetting extends Model
 {
-    protected $fillable = [
+        use BelongsToTenant;
+
+protected $fillable = [
         'key',
         'value',
         'group',

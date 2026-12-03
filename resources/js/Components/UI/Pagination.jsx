@@ -6,11 +6,11 @@ export default function Pagination({ links, meta }) {
     }
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 px-5 py-3.5 bg-slate-50/50">
-            <p className="text-xs text-slate-500">
-                Showing <span className="font-semibold text-slate-700">{meta?.from ?? 0}</span> to{' '}
-                <span className="font-semibold text-slate-700">{meta?.to ?? 0}</span> of{' '}
-                <span className="font-semibold text-slate-700">{meta?.total ?? 0}</span> results
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 dark:border-slate-800 px-5 py-3.5 bg-slate-50/50 dark:bg-slate-900/60">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+                Showing <span className="font-semibold text-slate-700 dark:text-slate-200">{meta?.from ?? 0}</span> to{' '}
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{meta?.to ?? 0}</span> of{' '}
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{meta?.total ?? 0}</span> results
             </p>
             <div className="flex flex-wrap items-center gap-1">
                 {links.map((link, idx) =>
@@ -21,15 +21,15 @@ export default function Pagination({ links, meta }) {
                             preserveScroll
                             className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                                 link.active
-                                    ? 'bg-[#0b1736] text-white'
-                                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                                    ? 'bg-[#2563EB] text-white shadow-xs'
+                                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700'
                             }`}
                             dangerouslySetInnerHTML={{ __html: link.label }}
                         />
                     ) : (
                         <span
                             key={idx}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400"
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 dark:text-slate-600"
                             dangerouslySetInnerHTML={{ __html: link.label }}
                         />
                     ),
@@ -38,4 +38,3 @@ export default function Pagination({ links, meta }) {
         </div>
     );
 }
-

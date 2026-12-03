@@ -73,8 +73,20 @@ class StudentFeeController extends Controller
         $data = $request->validated();
         $structure = FeeStructure::findOrFail($data['fee_structure_id']);
 
-        DB::transaction(function () use ($data, $structure): void {
+        $assignedCount = DB::transaction(function () use ($data, $structure): int {
+            $count = 0;
+
             foreach ($data['student_ids'] as $studentId) {
+                $alreadyAssigned = StudentFee::query()
+                    ->where('student_id', $studentId)
+                    ->where('academic_year_id', $structure->academic_year_id)
+                    ->where('fee_structure_id', $structure->id)
+                    ->exists();
+
+                if ($alreadyAssigned) {
+                    continue;
+                }
+
                 StudentFee::create([
                     'student_id' => $studentId,
                     'academic_year_id' => $structure->academic_year_id,
@@ -88,10 +100,19 @@ class StudentFeeController extends Controller
                     'status' => 'pending',
                     'remarks' => $data['remarks'] ?? null,
                 ]);
+                $count++;
             }
+
+            return $count;
         });
 
-        return back()->with('status', 'Fee assigned to selected student(s) successfully.');
+        if ($assignedCount === 0) {
+            throw ValidationException::withMessages([
+                'student_ids' => 'Selected fee structure is already assigned to the selected student(s).',
+            ]);
+        }
+
+        return back()->with('status', "Fee assigned to {$assignedCount} student(s) successfully.");
     }
 
     public function collectPayment(FeePaymentRequest $request): RedirectResponse
@@ -102,22 +123,26 @@ class StudentFeeController extends Controller
         $payment = DB::transaction(function () use ($data, $accountantId): FeePayment {
             /** @var StudentFee $studentFee */
             $studentFee = StudentFee::query()->lockForUpdate()->findOrFail($data['student_fee_id']);
-            $remaining = $studentFee->balance_amount;
 
-            if ((float) $data['amount'] > $remaining) {
+            $totalCents = $this->toCents($studentFee->total_amount);
+            $discountCents = $this->toCents($studentFee->discount_amount);
+            $paidCents = $this->toCents($studentFee->paid_amount);
+            $netCents = max(0, $totalCents - $discountCents);
+            $remainingCents = max(0, $netCents - $paidCents);
+            $amountCents = $this->toCents($data['amount']);
+
+            if ($amountCents > $remainingCents) {
+                $remainingFormatted = $this->fromCents($remainingCents);
                 throw ValidationException::withMessages([
-                    'amount' => "Payment amount exceeds remaining balance ({$remaining}).",
+                    'amount' => "Payment amount exceeds remaining balance ({$remainingFormatted}).",
                 ]);
             }
 
-            $nextId = (FeePayment::max('id') ?? 0) + 1;
-            $receiptNo = sprintf('RCP-%s-%05d', date('Y'), $nextId);
-
             $payment = FeePayment::create([
-                'receipt_number' => $receiptNo,
+                'receipt_number' => 'TMP-' . uniqid('', true),
                 'student_fee_id' => $studentFee->id,
                 'student_id' => $studentFee->student_id,
-                'amount' => $data['amount'],
+                'amount' => $this->fromCents($amountCents),
                 'payment_date' => $data['payment_date'],
                 'payment_method' => $data['payment_method'],
                 'reference_no' => $data['reference_no'] ?? null,
@@ -125,15 +150,18 @@ class StudentFeeController extends Controller
                 'collected_by_accountant_id' => $accountantId,
             ]);
 
-            $newPaid = round((float) $studentFee->paid_amount + (float) $data['amount'], 2);
-            $netAmount = $studentFee->net_amount;
-
-            $studentFee->update([
-                'paid_amount' => $newPaid,
-                'status' => $newPaid >= $netAmount ? 'paid' : 'partial',
+            $payment->update([
+                'receipt_number' => sprintf('RCP-%s-%05d', date('Y'), $payment->id),
             ]);
 
-            return $payment;
+            $newPaidCents = $paidCents + $amountCents;
+
+            $studentFee->update([
+                'paid_amount' => $this->fromCents($newPaidCents),
+                'status' => $newPaidCents >= $netCents ? 'paid' : 'partial',
+            ]);
+
+            return $payment->fresh();
         });
 
         return back()->with('status', "Payment recorded. Receipt: {$payment->receipt_number}");
@@ -148,14 +176,19 @@ class StudentFeeController extends Controller
             /** @var StudentFee $studentFee */
             $studentFee = StudentFee::query()->lockForUpdate()->findOrFail($data['student_fee_id']);
 
-            $discountAmount = $data['discount_type'] === 'percentage'
-                ? round(((float) $studentFee->total_amount * (float) $data['value']) / 100, 2)
-                : round((float) $data['value'], 2);
+            $totalCents = $this->toCents($studentFee->total_amount);
+            $existingDiscountCents = $this->toCents($studentFee->discount_amount);
+            $paidCents = $this->toCents($studentFee->paid_amount);
 
-            $maxDiscount = max(0, round((float) $studentFee->total_amount - (float) $studentFee->discount_amount - (float) $studentFee->paid_amount, 2));
-            if ($discountAmount > $maxDiscount) {
+            $discountCents = $data['discount_type'] === 'percentage'
+                ? (int) round(($totalCents * (float) $data['value']) / 100)
+                : $this->toCents($data['value']);
+
+            $maxDiscountCents = max(0, $totalCents - $existingDiscountCents - $paidCents);
+            if ($discountCents > $maxDiscountCents) {
+                $maxFormatted = $this->fromCents($maxDiscountCents);
                 throw ValidationException::withMessages([
-                    'value' => "Discount exceeds remaining collectable amount ({$maxDiscount}).",
+                    'value' => "Discount exceeds remaining collectable amount ({$maxFormatted}).",
                 ]);
             }
 
@@ -165,24 +198,34 @@ class StudentFeeController extends Controller
                 'title' => $data['title'],
                 'discount_type' => $data['discount_type'],
                 'value' => $data['value'],
-                'amount' => $discountAmount,
+                'amount' => $this->fromCents($discountCents),
                 'reason' => $data['reason'] ?? null,
                 'applied_by_type' => 'accountant',
                 'applied_by_id' => $accountantId,
             ]);
 
-            $newDiscountTotal = round((float) $studentFee->discount_amount + $discountAmount, 2);
-            $newNet = max(0, round((float) $studentFee->total_amount - $newDiscountTotal, 2));
+            $newDiscountCents = $existingDiscountCents + $discountCents;
+            $newNetCents = max(0, $totalCents - $newDiscountCents);
 
             $studentFee->update([
-                'discount_amount' => $newDiscountTotal,
-                'status' => (float) $studentFee->paid_amount >= $newNet
+                'discount_amount' => $this->fromCents($newDiscountCents),
+                'status' => $paidCents >= $newNetCents
                     ? 'paid'
-                    : ((float) $studentFee->paid_amount > 0 ? 'partial' : 'pending'),
+                    : ($paidCents > 0 ? 'partial' : 'pending'),
             ]);
         });
 
         return back()->with('status', 'Discount / concession applied successfully.');
+    }
+
+    private function toCents(float|int|string|null $amount): int
+    {
+        return (int) round(((float) ($amount ?? 0)) * 100);
+    }
+
+    private function fromCents(int $cents): string
+    {
+        return number_format($cents / 100, 2, '.', '');
     }
 
     public function receipt(FeePayment $payment): Response

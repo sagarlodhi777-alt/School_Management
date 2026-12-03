@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,14 +10,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StudentFee extends Model
 {
-    use HasFactory;
+        use BelongsToTenant;
+
+use HasFactory;
 
     protected $fillable = [
         'student_id',
         'academic_year_id',
         'fee_structure_id',
         'fee_category_id',
+        'transport_allocation_id',
         'title',
+        'billing_period',
         'total_amount',
         'discount_amount',
         'paid_amount',
@@ -65,6 +70,11 @@ class StudentFee extends Model
     public function feeCategory(): BelongsTo
     {
         return $this->belongsTo(FeeCategory::class);
+    }
+
+    public function transportAllocation(): BelongsTo
+    {
+        return $this->belongsTo(StudentTransportAllocation::class, 'transport_allocation_id');
     }
 
     public function discounts(): HasMany

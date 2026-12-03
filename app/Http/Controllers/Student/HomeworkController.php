@@ -105,7 +105,7 @@ class HomeworkController extends Controller
             ->where('section_id', $homework->section_id)
             ->exists();
 
-        abort_unless($enrolled, 403);
+        abort_unless($enrolled && $homework->status === 'published', 403);
         abort_unless($homework->attachment_path && Storage::disk('local')->exists($homework->attachment_path), 404);
 
         return Storage::disk('local')->download($homework->attachment_path, $homework->attachment_name);

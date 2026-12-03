@@ -69,6 +69,10 @@ class StudentController extends Controller
 
     public function store(StudentRequest $request): RedirectResponse
     {
+        if ($tenant = \App\Services\Tenancy\TenantContext::tenant()) {
+            app(\App\Services\Tenancy\TenantLimitService::class)->assertCanAddStudent($tenant);
+        }
+
         DB::transaction(function () use ($request): void {
             $data = $request->validated();
 

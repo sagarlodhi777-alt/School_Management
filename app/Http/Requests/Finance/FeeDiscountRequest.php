@@ -22,7 +22,12 @@ class FeeDiscountRequest extends FormRequest
             'student_fee_id' => ['required', 'exists:student_fees,id'],
             'title' => ['required', 'string', 'max:150'],
             'discount_type' => ['required', Rule::in(['fixed', 'percentage'])],
-            'value' => ['required', 'numeric', 'min:0.01'],
+            'value' => [
+                'required',
+                'numeric',
+                'min:0.01',
+                Rule::when($this->input('discount_type') === 'percentage', ['max:100']),
+            ],
             'reason' => ['nullable', 'string', 'max:255'],
         ];
     }
