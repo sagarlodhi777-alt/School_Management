@@ -60,6 +60,13 @@ export default function StudentForgotPassword() {
             <Head title="Student Portal - Forgot Password" />
 
             <div className="relative min-h-screen w-full bg-[#0B1120] flex items-center justify-center p-4 sm:p-6 lg:p-10 overflow-hidden">
+                {/* Soft Blurred Student Campus Background */}
+                <div
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 blur-[2px] scale-105"
+                    style={{ backgroundImage: "url('/images/student-campus.jpg')" }}
+                />
+                <div className="pointer-events-none absolute inset-0 bg-[#0B1120]/55" />
+
                 {/* Cinematic Golden Canvas Fallback + Optional Local MP4 Video */}
                 <GoldenAmbientCanvas />
                 {!videoFailed && (
@@ -89,17 +96,11 @@ export default function StudentForgotPassword() {
 
                 {/* Main Split-Screen Container */}
                 <div className="relative z-10 w-full max-w-[1060px] rounded-[24px] border border-[#D4AF37]/25 bg-[#F8F7F2] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-erp-fade-up">
-                    {/* Left Section — Educational Branding & Campus Visual */}
-                    <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#0B1120] p-10 text-white overflow-hidden">
-                        <img
-                            src="/images/school-campus.jpg"
-                            alt="SchoolOS Campus"
-                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity scale-105"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1120] via-[#0B1120]/80 to-[#111827]/75" />
+                    {/* Left Section — Educational Branding & Student Visual */}
+                    <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#0B1120] text-white overflow-hidden">
                         <div className="pointer-events-none absolute -right-16 top-16 h-64 w-64 rounded-full bg-[#D4AF37]/15 blur-3xl" />
 
-                        <div className="relative z-10">
+                        <div className="relative z-10 px-10 pt-9 pb-2">
                             <div className="flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
                                     <div
@@ -124,9 +125,9 @@ export default function StudentForgotPassword() {
                                 </span>
                             </div>
 
-                            <div className="mt-12">
+                            <div className="mt-8">
                                 <div
-                                    className="mb-4 h-1 w-14 rounded-full"
+                                    className="mb-3.5 h-1 w-14 rounded-full"
                                     style={{
                                         background: 'linear-gradient(135deg, #D4AF37 0%, #F5C451 100%)',
                                     }}
@@ -135,13 +136,35 @@ export default function StudentForgotPassword() {
                                     Recover Your{' '}
                                     <span className="text-[#F5C451]">Portal Access</span>
                                 </h1>
-                                <p className="mt-3.5 text-sm text-slate-300 leading-relaxed max-w-md">
+                                <p className="mt-3 text-sm text-slate-300 leading-relaxed max-w-md">
                                     Enter your registered student email address and we will send you a secure link to reset your password.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="relative z-10 mt-10 space-y-3 border-t border-white/10 pt-6">
+                        {/* Middle Students Image with Seamless Mask & Midnight Navy/Gold Color Mix */}
+                        <div className="relative z-10 my-1">
+                            <div
+                                className="relative h-52 w-full overflow-hidden"
+                                style={{
+                                    maskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                    WebkitMaskImage:
+                                        'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+                                }}
+                            >
+                                <img
+                                    src="/images/student-campus.jpg"
+                                    alt="SchoolOS Students"
+                                    className="h-full w-full object-cover object-top scale-105 opacity-90"
+                                />
+                                {/* Smooth Midnight Navy & Gold Color Mix Overlay */}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0B1120]/75 via-[#D4AF37]/15 to-[#111827]/60 mix-blend-multiply" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1120]/80 via-transparent to-[#0B1120]/80" />
+                            </div>
+                        </div>
+
+                        <div className="relative z-10 px-10 pb-9 space-y-3 border-t border-white/10 pt-5">
                             {PORTAL_HIGHLIGHTS.map((item) => {
                                 const HighlightIcon = item.icon;
                                 return (
@@ -184,7 +207,7 @@ export default function StudentForgotPassword() {
                             </div>
 
                             {/* Heading */}
-                            <div className="mt-6 mb-6">
+                            <div className="mt-6 mb-6 text-center">
                                 <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
                                     Forgot Password?
                                 </h2>

@@ -214,7 +214,7 @@ export default function AccountantLogin() {
                             </div>
 
                             {/* Welcome Heading */}
-                            <div className="mt-6 mb-6">
+                            <div className="mt-6 mb-6 text-center">
                                 <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">
                                     Sign in to your account
                                 </h2>

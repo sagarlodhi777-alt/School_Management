@@ -181,7 +181,7 @@ export default function AccountantForgotPassword() {
                                 </span>
                             </div>
 
-                            <div className="mt-6">
+                            <div className="mt-6 text-center">
                                 <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
                                     Forgot Password
                                 </h2>
