@@ -56,7 +56,7 @@ class SendExternalNotificationJob implements ShouldQueue
             }
 
             if ($log->channel === 'sms') {
-                $cfg = $provider?->config ?? [];
+                $cfg = $provider?->safeConfig() ?? [];
                 if (! $provider || ! $provider->is_enabled || empty($cfg['api_key']) || empty($cfg['sender_id'])) {
                     throw new \RuntimeException('SMS provider is not configured.');
                 }
@@ -66,7 +66,7 @@ class SendExternalNotificationJob implements ShouldQueue
             }
 
             if ($log->channel === 'whatsapp') {
-                $cfg = $provider?->config ?? [];
+                $cfg = $provider?->safeConfig() ?? [];
                 if (! $provider || ! $provider->is_enabled || empty($cfg['access_token']) || empty($cfg['phone_number_id'])) {
                     throw new \RuntimeException('WhatsApp Business API is not configured.');
                 }

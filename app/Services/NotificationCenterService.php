@@ -235,7 +235,7 @@ class NotificationCenterService
                 ['channel' => $ch],
                 ['provider_name' => $ch === 'email' ? 'smtp' : 'unconfigured', 'is_enabled' => false, 'config' => []]
             );
-            $cfg = $row->config ?? [];
+            $cfg = $row->safeConfig();
             $result[$ch] = [
                 'channel' => $ch,
                 'provider_name' => $row->provider_name,
