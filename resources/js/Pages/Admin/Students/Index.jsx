@@ -204,15 +204,15 @@ export default function StudentsIndex({ students, academicYears = [], classes = 
             {admitOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-erp-fade-in">
                     <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={() => setAdmitOpen(false)} />
-                    <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-erp-fade-up">
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-[20px] bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 animate-erp-fade-up overflow-hidden">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
                             <h3 className="text-base font-bold text-slate-900 dark:text-white">New Student Admission</h3>
-                            <button type="button" onClick={() => setAdmitOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                            <button type="button" onClick={() => setAdmitOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer">
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
 
-                        <form onSubmit={handleAdmit} className="mt-5 space-y-4">
+                        <form onSubmit={handleAdmit} className="p-6 overflow-y-auto space-y-4">
                             <div className="grid sm:grid-cols-2 gap-3.5">
                                 <FormField label="Full Name" required error={admitForm.errors.name}>
                                     <input type="text" value={admitForm.data.name} onChange={(e) => admitForm.setData('name', e.target.value)} className="erp-input" />

@@ -365,7 +365,7 @@ export default function AdminLayout({ title, subtitle, headerBadge, actions, chi
                         </div>
                     </header>
 
-                    <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6 animate-erp-fade-in">
+                    <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6">
                         {flash?.status && (
                             <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-800 shadow-xs">
                                 <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[#10B981]" />
