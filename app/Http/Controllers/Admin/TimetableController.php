@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TimetableRequest;
 use App\Models\AcademicYear;
+use App\Models\ClassSubject;
 use App\Models\Period;
 use App\Models\SchoolClass;
 use App\Models\Subject;
@@ -43,12 +44,51 @@ class TimetableController extends Controller
                 ->get();
         }
 
+        $classPeriods = collect();
+        if ($classId) {
+            $classPeriods = Period::query()
+                ->where('status', 'active')
+                ->where('school_class_id', $classId)
+                ->orderBy('sort_order')
+                ->orderBy('start_time')
+                ->get();
+        }
+
+        $hasClassSpecificPeriods = $classPeriods->isNotEmpty();
+        $periods = $hasClassSpecificPeriods
+            ? $classPeriods
+            : Period::query()
+                ->where('status', 'active')
+                ->whereNull('school_class_id')
+                ->orderBy('sort_order')
+                ->orderBy('start_time')
+                ->get();
+
+        $mappedSubjectIds = collect();
+        if ($classId) {
+            $mappedSubjectIds = ClassSubject::query()
+                ->where('school_class_id', $classId)
+                ->when($yearId, fn ($q) => $q->where('academic_year_id', $yearId))
+                ->where('status', 'active')
+                ->pluck('subject_id')
+                ->unique();
+        }
+
+        $hasClassMappedSubjects = $mappedSubjectIds->isNotEmpty();
+        $subjects = Subject::query()
+            ->where('status', 'active')
+            ->when($hasClassMappedSubjects, fn ($q) => $q->whereIn('id', $mappedSubjectIds))
+            ->orderBy('name')
+            ->get(['id', 'name', 'code']);
+
         return Inertia::render('Admin/Timetable/Index', [
             'entries' => $entries,
-            'periods' => Period::query()->where('status', 'active')->orderBy('sort_order')->orderBy('start_time')->get(),
+            'periods' => $periods,
+            'hasClassSpecificPeriods' => $hasClassSpecificPeriods,
+            'hasClassMappedSubjects' => $hasClassMappedSubjects,
             'academicYears' => $academicYears,
             'classes' => $classes,
-            'subjects' => Subject::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'code']),
+            'subjects' => $subjects,
             'teachers' => Teacher::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'employee_id']),
             'days' => Timetable::DAYS,
             'filters' => [

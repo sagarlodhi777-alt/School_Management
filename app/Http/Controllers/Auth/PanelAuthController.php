@@ -102,8 +102,9 @@ abstract class PanelAuthController extends Controller
         ]);
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        return redirect()->intended(route("{$this->panel}.dashboard"));
+        return redirect()->route("{$this->panel}.dashboard");
     }
 
     public function logout(Request $request): RedirectResponse

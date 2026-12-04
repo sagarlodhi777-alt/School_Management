@@ -1,13 +1,24 @@
 import { useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Clock, BookOpen, X } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import TimetableGrid from '../../../Components/Timetable/TimetableGrid';
 import Button from '../../../Components/UI/Button';
 import { Card } from '../../../Components/UI/Card';
 import FormField from '../../../Components/UI/FormField';
 
-export default function AdminTimetableIndex({ entries, periods, academicYears = [], classes = [], subjects = [], teachers = [], days, filters }) {
+export default function AdminTimetableIndex({
+    entries,
+    periods,
+    hasClassSpecificPeriods = false,
+    hasClassMappedSubjects = false,
+    academicYears = [],
+    classes = [],
+    subjects = [],
+    teachers = [],
+    days,
+    filters,
+}) {
     const [yearId, setYearId] = useState(filters.academic_year_id || '');
     const [classId, setClassId] = useState(filters.school_class_id || '');
     const [sectionId, setSectionId] = useState(filters.section_id || '');
@@ -74,6 +85,39 @@ export default function AdminTimetableIndex({ entries, periods, academicYears = 
                     {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
                 </select>
             </Card>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                        Periods:{' '}
+                        <strong className="text-slate-900 dark:text-white">
+                            {hasClassSpecificPeriods ? 'Class-Specific Timings' : 'Global Default Timings'}
+                        </strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        Subjects:{' '}
+                        <strong className="text-slate-900 dark:text-white">
+                            {hasClassMappedSubjects ? 'Class-Mapped Subjects' : 'All Active Subjects'}
+                        </strong>
+                    </span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Link
+                        href={classId ? `/admin/timetables/periods?school_class_id=${classId}` : '/admin/timetables/periods'}
+                        className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                        Customize Class Periods &amp; Timings
+                    </Link>
+                    <Link
+                        href="/admin/academic/class-subjects"
+                        className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    >
+                        Map Class Subjects
+                    </Link>
+                </div>
+            </div>
 
             <TimetableGrid
                 days={days}
