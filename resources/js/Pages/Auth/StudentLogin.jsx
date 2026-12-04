@@ -36,7 +36,6 @@ export default function StudentLogin() {
     const { flash } = usePage().props;
     const [showPassword, setShowPassword] = useState(false);
     const [clientErrors, setClientErrors] = useState({});
-    const [videoFailed, setVideoFailed] = useState(false);
 
     const { data, setData, post, processing, errors } = useForm({
         email: '',
@@ -85,21 +84,8 @@ export default function StudentLogin() {
                 />
                 <div className="pointer-events-none absolute inset-0 bg-[#0B1120]/55" />
 
-                {/* Cinematic Golden Canvas Fallback + Optional Local MP4 Video */}
+                {/* Cinematic Golden Canvas Fallback */}
                 <GoldenAmbientCanvas />
-                {!videoFailed && (
-                    <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        aria-hidden="true"
-                        onError={() => setVideoFailed(true)}
-                        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-45"
-                    >
-                        <source src="/videos/student-bg.mp4" type="video/mp4" />
-                    </video>
-                )}
 
                 {/* Ambient Midnight Navy & Golden Light Effects */}
                 <div className="pointer-events-none absolute -top-36 -left-32 h-[420px] w-[420px] rounded-full bg-[#D4AF37]/15 blur-3xl" />

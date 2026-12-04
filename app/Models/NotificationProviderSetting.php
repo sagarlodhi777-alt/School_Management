@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 
 class NotificationProviderSetting extends Model
@@ -22,5 +23,19 @@ protected $fillable = [
             'is_enabled' => 'boolean',
             'config' => 'encrypted:array',
         ];
+    }
+
+    /**
+     * Safely read decrypted provider config without crashing if APP_KEY changed.
+     *
+     * @return array<string, mixed>
+     */
+    public function safeConfig(): array
+    {
+        try {
+            return $this->config ?? [];
+        } catch (DecryptException) {
+            return [];
+        }
     }
 }

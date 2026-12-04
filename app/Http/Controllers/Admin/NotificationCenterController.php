@@ -109,7 +109,7 @@ class NotificationCenterController extends Controller
         ]);
 
         $setting = NotificationProviderSetting::firstOrCreate(['channel' => $channel]);
-        $config = $setting->config ?? [];
+        $config = $setting->safeConfig();
 
         foreach (['from_address', 'sender_id', 'dlt_entity_id', 'phone_number_id', 'business_account_id'] as $k) {
             if (array_key_exists($k, $validated)) {
