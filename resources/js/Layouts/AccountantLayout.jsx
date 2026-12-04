@@ -74,7 +74,7 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
         router.post('/accountant/logout');
     };
 
-    const SidebarContent = () => (
+    const sidebarContent = (
         <div className="relative flex h-full flex-col bg-[#062825] text-slate-100 select-none border-r border-white/[0.06]">
             {/* Subtle top emerald/teal ambient glow */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#10B981]/14 via-[#0F766E]/6 to-transparent" />
@@ -115,7 +115,7 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
             <nav
                 ref={navRef}
                 aria-label="Accountant Navigation"
-                className="relative flex-1 overflow-y-auto sidebar-scroll px-3 py-5 space-y-6 scroll-smooth"
+                className="relative flex-1 overflow-y-auto sidebar-scroll px-3 py-5 space-y-6"
             >
                 <div>
                     <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
@@ -193,7 +193,7 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
             <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
-                    <SidebarContent />
+                    {sidebarContent}
                 </aside>
 
                 {/* Mobile Sidebar Drawer */}
@@ -204,7 +204,7 @@ export default function AccountantLayout({ title, subtitle, headerBadge, actions
                             onClick={() => setSidebarOpen(false)}
                         />
                         <div className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl">
-                            <SidebarContent />
+                            {sidebarContent}
                         </div>
                     </div>
                 )}

@@ -73,7 +73,7 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
         router.post('/student/logout');
     };
 
-    const SidebarContent = () => (
+    const sidebarContent = (
         <div className="relative flex h-full flex-col bg-[#111827] text-slate-100 select-none border-r border-white/[0.06]">
             {/* Subtle top golden ambient glow */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#D4AF37]/14 via-[#F5C451]/5 to-transparent" />
@@ -117,7 +117,7 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
             <nav
                 ref={navRef}
                 aria-label="Student Navigation"
-                className="relative flex-1 overflow-y-auto sidebar-scroll px-3 py-5 space-y-6 scroll-smooth"
+                className="relative flex-1 overflow-y-auto sidebar-scroll px-3 py-5 space-y-6"
             >
                 <div>
                     <p className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
@@ -205,7 +205,7 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
             <div className="min-h-screen bg-[#F8F7F2] text-[#1F2937] dark:bg-slate-950 dark:text-slate-100 flex">
                 {/* Desktop Sidebar */}
                 <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
-                    <SidebarContent />
+                    {sidebarContent}
                 </aside>
 
                 {/* Mobile Sidebar Drawer */}
@@ -216,7 +216,7 @@ export default function StudentLayout({ title, subtitle, headerBadge, actions, c
                             onClick={() => setSidebarOpen(false)}
                         />
                         <div className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl">
-                            <SidebarContent />
+                            {sidebarContent}
                         </div>
                     </div>
                 )}

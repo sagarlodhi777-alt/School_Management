@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import { useSidebarScroll } from '../hooks/useSidebarScroll';
 import {
     Award,
     Bell,
@@ -42,6 +43,7 @@ export default function ParentLayout({ title, subtitle, actions, children }) {
     const { url, props } = usePage();
     const { parentUser, flash } = props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const navRef = useSidebarScroll('parent_sidebar_scroll');
 
     const handleLogout = () => {
         router.post('/parent/logout');
@@ -73,7 +75,7 @@ export default function ParentLayout({ title, subtitle, actions, children }) {
                 </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+            <nav ref={navRef} className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
                 {NAV_ITEMS.map((item) => {
                     const Icon = item.icon;
                     const active = isActive(item.href);
