@@ -6,10 +6,10 @@ use App\Models\Admin;
 use App\Models\GeneratedReport;
 use App\Models\Student;
 use App\Models\StudentFee;
+use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
-use App\Models\SuperAdmin;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
@@ -212,15 +212,8 @@ class MultiSchoolSaasTest extends TestCase
         $this->assertSame('Limit School', $tenant->fresh()->name);
     }
 
-    public function test_super_admin_panel_separation_and_billing_webhook_verification_and_idempotency(): void
+    public function test_billing_webhook_verification_and_idempotency(): void
     {
-        $superAdmin = SuperAdmin::create([
-            'name' => 'Platform Owner',
-            'email' => 'owner@schoolos.saas',
-            'password' => 'Secret@123',
-            'status' => 'active',
-        ]);
-
         $tenant = Tenant::create([
             'name' => 'Webhook School',
             'code' => 'HOOK1',
@@ -230,20 +223,25 @@ class MultiSchoolSaasTest extends TestCase
 
         $plan = SubscriptionPlan::where('code', 'PRO')->firstOrFail();
 
-        $this->actingAs($superAdmin, 'super_admin')
-            ->get('/super-admin/dashboard')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('SuperAdmin/Dashboard'));
+        $subscription = Subscription::create([
+            'tenant_id' => $tenant->id,
+            'subscription_plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'status' => 'trial',
+            'starts_at' => now(),
+            'ends_at' => now()->addMonth(),
+            'trial_ends_at' => now()->addDays($plan->trial_days),
+        ]);
 
-        $this->actingAs($superAdmin, 'super_admin')
-            ->post("/super-admin/tenants/{$tenant->id}/subscription", [
-                'subscription_plan_id' => $plan->id,
-                'billing_cycle' => 'monthly',
-                'status' => 'trial',
-            ])
-            ->assertRedirect();
-
-        $invoice = SubscriptionInvoice::where('tenant_id', $tenant->id)->firstOrFail();
+        $invoice = SubscriptionInvoice::create([
+            'tenant_id' => $tenant->id,
+            'subscription_id' => $subscription->id,
+            'invoice_number' => 'INV-HOOK1-001',
+            'amount' => $plan->monthly_price,
+            'currency' => 'INR',
+            'status' => 'pending',
+            'due_date' => now()->addDays(7)->toDateString(),
+        ]);
         $this->assertSame('pending', $invoice->status);
 
         // Webhook with invalid signature -> 401
@@ -278,26 +276,5 @@ class MultiSchoolSaasTest extends TestCase
         ], $payload)->assertOk()->assertJson(['status' => 'already_processed']);
 
         $this->assertEquals(1, SubscriptionPayment::where('subscription_invoice_id', $invoice->id)->count());
-    }
-
-    public function test_school_admin_cannot_access_super_admin_dashboard(): void
-    {
-        $tenant = Tenant::create([
-            'name' => 'School X',
-            'code' => 'SCHX',
-            'email' => 'x@edu.test',
-            'status' => 'active',
-        ]);
-        $admin = Admin::create([
-            'tenant_id' => $tenant->id,
-            'name' => 'School X Admin',
-            'email' => 'admin@schoolx.test',
-            'password' => 'Secret@123',
-            'status' => 'active',
-        ]);
-
-        $this->actingAs($admin, 'admin')
-            ->get('/super-admin/dashboard')
-            ->assertRedirect('/super-admin/login');
     }
 }

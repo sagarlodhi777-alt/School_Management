@@ -34,7 +34,6 @@ use App\Models\StudentAttendance;
 use App\Models\StudentEnrollment;
 use App\Models\StudentFee;
 use App\Models\Subject;
-use App\Models\SuperAdmin;
 use App\Models\Teacher;
 use App\Models\TeacherSubjectAssignment;
 use App\Models\Tenant;
@@ -62,13 +61,6 @@ class EndToEndWorkflowIntegrationTest extends TestCase
 
     public function test_journey_1_school_onboarding_and_academic_setup_workflow(): void
     {
-        $superAdmin = SuperAdmin::create([
-            'name' => 'SaaS Owner',
-            'email' => 'saas.e2e@schoolos.test',
-            'password' => 'Secret@123',
-            'status' => 'active',
-        ]);
-
         // 1. Register new school via public onboarding
         $this->post('/register-school', [
             'school_name' => 'Oakridge International',
@@ -83,11 +75,7 @@ class EndToEndWorkflowIntegrationTest extends TestCase
         $tenant = Tenant::where('code', 'OAK2026')->firstOrFail();
         $admin = Admin::where('email', 'admin@oakridge.edu')->firstOrFail();
 
-        // 2. Super Admin activates the school
-        $this->actingAs($superAdmin, 'super_admin')
-            ->post("/super-admin/tenants/{$tenant->id}/status", ['status' => 'active'])
-            ->assertRedirect();
-        $this->assertSame('active', $tenant->fresh()->status);
+        $this->assertTrue($tenant->isOperational());
 
         // 3. School Admin sets up Academic Year, Class, Section, Subject, Department, Designation
         TenantContext::runForTenant($tenant->id, function () use ($admin) {

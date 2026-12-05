@@ -30,8 +30,6 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SystemHealthController;
 use App\Http\Controllers\Admin\TenantBrandingController;
 use App\Http\Controllers\Public\SchoolRegistrationController;
-use App\Http\Controllers\SuperAdmin\AuthController as SuperAdminAuthController;
-use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\Webhook\BillingWebhookController;
 use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\StaffAttendanceController as AdminStaffAttendanceController;
@@ -517,19 +515,3 @@ Route::post('/register-school', [SchoolRegistrationController::class, 'store'])-
 Route::post('/webhooks/razorpay', [BillingWebhookController::class, 'handleRazorpay'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])
     ->name('webhooks.razorpay');
-
-Route::prefix('super-admin')->name('super-admin.')->group(function () {
-    Route::middleware('guest.super_admin')->group(function () {
-        Route::get('/login', [SuperAdminAuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
-    });
-
-    Route::middleware('auth.super_admin')->group(function () {
-        Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
-        Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
-        Route::post('/tenants/{tenant}/status', [SuperAdminDashboardController::class, 'updateTenantStatus'])->name('tenants.status');
-        Route::post('/tenants/{tenant}/subscription', [SuperAdminDashboardController::class, 'assignSubscription'])->name('tenants.subscription');
-        Route::post('/plans', [SuperAdminDashboardController::class, 'storePlan'])->name('plans.store');
-        Route::post('/tickets/{ticket}/reply', [SuperAdminDashboardController::class, 'replyTicket'])->name('tickets.reply');
-    });
-});

@@ -14,15 +14,13 @@ class ResolveTenantContext
     {
         TenantContext::clear();
 
-        if (! $request->is('super-admin*')) {
-            foreach (['admin', 'teacher', 'student', 'accountant', 'parent'] as $guard) {
-                if (Auth::guard($guard)->check()) {
-                    $user = Auth::guard($guard)->user();
-                    if ($user && ! empty($user->tenant_id)) {
-                        TenantContext::setById((int) $user->tenant_id);
-                    }
-                    break;
+        foreach (['admin', 'teacher', 'student', 'accountant', 'parent'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                $user = Auth::guard($guard)->user();
+                if ($user && ! empty($user->tenant_id)) {
+                    TenantContext::setById((int) $user->tenant_id);
                 }
+                break;
             }
         }
 

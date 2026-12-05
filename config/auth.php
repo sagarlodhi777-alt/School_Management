@@ -4,7 +4,6 @@ use App\Models\Accountant;
 use App\Models\Admin;
 use App\Models\ParentAccount;
 use App\Models\Student;
-use App\Models\SuperAdmin;
 use App\Models\Teacher;
 
 return [
@@ -51,11 +50,6 @@ return [
             'driver' => 'session',
             'provider' => 'parents',
         ],
-
-        'super_admin' => [
-            'driver' => 'session',
-            'provider' => 'super_admins',
-        ],
     ],
 
     /*
@@ -88,11 +82,6 @@ return [
         'parents' => [
             'driver' => 'eloquent',
             'model' => ParentAccount::class,
-        ],
-
-        'super_admins' => [
-            'driver' => 'eloquent',
-            'model' => SuperAdmin::class,
         ],
     ],
 

@@ -57,15 +57,6 @@ class HandleInertiaRequests extends Middleware
                     'logo_path' => $t->logo_path,
                 ] : null;
             },
-            'superAdminUser' => function () {
-                $sa = Auth::guard('super_admin')->user();
-
-                return $sa ? [
-                    'id' => $sa->id,
-                    'name' => $sa->name,
-                    'email' => $sa->email,
-                ] : null;
-            },
             'adminUser' => function () {
                 $admin = Auth::guard('admin')->user();
 
