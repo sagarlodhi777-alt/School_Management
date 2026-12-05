@@ -94,6 +94,7 @@ export default function StudentFees({ fees = [], payments = [], summary }) {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
                             <tr>
+                                <th className="px-5 sm:px-6 py-3.5 w-14">S No.</th>
                                 <th className="px-5 sm:px-6 py-3.5">Fee Title</th>
                                 <th className="px-5 sm:px-6 py-3.5">Net Amount</th>
                                 <th className="px-5 sm:px-6 py-3.5">Paid</th>
@@ -105,7 +106,7 @@ export default function StudentFees({ fees = [], payments = [], summary }) {
                         <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
                             {fees.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="p-6">
+                                    <td colSpan={7} className="p-6">
                                         <StudentEmptyState
                                             icon={CreditCard}
                                             title="No fees assigned yet."
@@ -113,11 +114,14 @@ export default function StudentFees({ fees = [], payments = [], summary }) {
                                     </td>
                                 </tr>
                             ) : (
-                                fees.map((fee) => (
+                                fees.map((fee, idx) => (
                                     <tr
                                         key={fee.id}
                                         className="hover:bg-amber-50/25 transition-colors"
                                     >
+                                        <td className="px-5 sm:px-6 py-3.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 tabular-nums whitespace-nowrap">
+                                            {idx + 1}
+                                        </td>
                                         <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white">
                                             {fee.title}{' '}
                                             {fee.fee_category?.name && (

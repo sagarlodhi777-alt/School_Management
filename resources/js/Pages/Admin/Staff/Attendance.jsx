@@ -56,6 +56,7 @@ export default function StaffAttendance({ staffMembers = [], existing = {}, depa
                         <table className="w-full text-left text-sm">
                             <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
                                 <tr>
+                                    <th className="px-4 py-3.5 w-14">S No.</th>
                                     <th className="px-4 py-3.5">Staff Member</th>
                                     <th className="px-4 py-3.5">Status</th>
                                     <th className="px-4 py-3.5">Check In</th>
@@ -64,10 +65,11 @@ export default function StaffAttendance({ staffMembers = [], existing = {}, depa
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {staffMembers.map((s) => {
+                                {staffMembers.map((s, idx) => {
                                     const rec = data.records.find((r) => r.staff_id === s.id) || { status: 'present', check_in_time: '', check_out_time: '', remarks: '' };
                                     return (
                                         <tr key={s.id}>
+                                            <td className="px-4 py-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
                                             <td className="px-4 py-3">
                                                 <p className="font-semibold text-slate-900 dark:text-white">{s.full_name}</p>
                                                 <p className="text-xs text-slate-500">{s.employee_id} · {s.department?.name || '—'}</p>

@@ -522,7 +522,7 @@ export default function ReportCenter({
                                         <table className="w-full text-left text-sm">
                                             <thead>
                                                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
-                                                    <th className="px-3 py-2">#</th>
+                                                    <th className="px-3 py-2 w-14">S No.</th>
                                                     {Object.entries(preview.columns || {}).map(([colKey, label]) => (
                                                         <th key={colKey} className="px-3 py-2">
                                                             {label}
@@ -627,6 +627,7 @@ export default function ReportCenter({
                             <table className="w-full text-left text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
+                                        <th className="px-3 py-2 w-14">S No.</th>
                                         <th className="px-3 py-2">Report Name</th>
                                         <th className="px-3 py-2">Format</th>
                                         <th className="px-3 py-2">Rows</th>
@@ -637,8 +638,9 @@ export default function ReportCenter({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                                    {history.map((item) => (
+                                    {history.map((item, idx) => (
                                         <tr key={item.id}>
+                                            <td className="px-3 py-2 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
                                             <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">
                                                 {item.report_name}
                                             </td>
@@ -676,7 +678,7 @@ export default function ReportCenter({
                                     ))}
                                     {history.length === 0 && (
                                         <tr>
-                                            <td colSpan={7} className="py-8 text-center text-slate-400">
+                                            <td colSpan={8} className="py-8 text-center text-slate-400">
                                                 No generated reports yet.
                                             </td>
                                         </tr>

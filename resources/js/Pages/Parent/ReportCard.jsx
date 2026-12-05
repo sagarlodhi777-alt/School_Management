@@ -75,6 +75,7 @@ export default function ParentReportCard({ student, result, attendanceSummary, s
                     <table className="w-full text-left text-sm">
                         <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-stone-200 dark:border-slate-800">
                             <tr>
+                                <th className="px-4 py-3 w-14">S No.</th>
                                 <th className="px-4 py-3">Subject</th>
                                 <th className="px-4 py-3">Full Marks</th>
                                 <th className="px-4 py-3">Pass Marks</th>
@@ -84,8 +85,9 @@ export default function ParentReportCard({ student, result, attendanceSummary, s
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                            {result.subjects.map((sub) => (
+                            {result.subjects.map((sub, idx) => (
                                 <tr key={sub.schedule_id}>
+                                    <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
                                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{sub.subject_name}</td>
                                     <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.full_marks}</td>
                                     <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.pass_marks}</td>

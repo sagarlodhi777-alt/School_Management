@@ -96,6 +96,7 @@ export default function SystemHealth({ metrics = {} }) {
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
+                                    <th className="py-2 pr-3 w-12">S No.</th>
                                     <th className="py-2">Backup Name</th>
                                     <th className="py-2">Type</th>
                                     <th className="py-2">Size</th>
@@ -105,8 +106,9 @@ export default function SystemHealth({ metrics = {} }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {(metrics.backups || []).map((b) => (
+                                {(metrics.backups || []).map((b, idx) => (
                                     <tr key={b.id}>
+                                        <td className="py-2 pr-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
                                         <td className="py-2 font-medium text-slate-800 dark:text-slate-200">{b.backup_name}</td>
                                         <td className="py-2">{b.backup_type}</td>
                                         <td className="py-2">{(b.file_size / 1024).toFixed(1)} KB</td>
@@ -124,7 +126,7 @@ export default function SystemHealth({ metrics = {} }) {
                                 ))}
                                 {(metrics.backups || []).length === 0 && (
                                     <tr>
-                                        <td colSpan={6} className="py-6 text-center text-slate-400">
+                                        <td colSpan={7} className="py-6 text-center text-slate-400">
                                             No backups created yet.
                                         </td>
                                     </tr>
@@ -146,6 +148,7 @@ export default function SystemHealth({ metrics = {} }) {
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
+                                    <th className="py-2 pr-3 w-12">S No.</th>
                                     <th className="py-2">Guard</th>
                                     <th className="py-2">Email</th>
                                     <th className="py-2">Status</th>
@@ -154,8 +157,9 @@ export default function SystemHealth({ metrics = {} }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {(metrics.recent_logins || []).map((l) => (
+                                {(metrics.recent_logins || []).map((l, idx) => (
                                     <tr key={l.id}>
+                                        <td className="py-2 pr-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
                                         <td className="py-2 uppercase text-xs font-semibold">{l.guard}</td>
                                         <td className="py-2">{l.email}</td>
                                         <td className="py-2">

@@ -33,6 +33,7 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
                                     <tr>
+                                        <th className="px-5 sm:px-6 py-3.5 w-14">S No.</th>
                                         <th className="px-5 sm:px-6 py-3.5">Examination</th>
                                         <th className="px-5 sm:px-6 py-3.5">Subject</th>
                                         <th className="px-5 sm:px-6 py-3.5">Date</th>
@@ -42,7 +43,7 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                                 <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
                                     {schedules.length === 0 ? (
                                         <tr>
-                                            <td colSpan={4} className="p-6">
+                                            <td colSpan={5} className="p-6">
                                                 <StudentEmptyState
                                                     icon={Calendar}
                                                     title="No exam schedules published yet."
@@ -50,11 +51,14 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                                             </td>
                                         </tr>
                                     ) : (
-                                        schedules.map((sch) => (
+                                        schedules.map((sch, idx) => (
                                             <tr
                                                 key={sch.id}
                                                 className="hover:bg-amber-50/25 transition-colors"
                                             >
+                                                <td className="px-5 sm:px-6 py-3.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 tabular-nums whitespace-nowrap">
+                                                    {idx + 1}
+                                                </td>
                                                 <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white">
                                                     {sch.examination?.name}
                                                 </td>
@@ -117,6 +121,7 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                                         <table className="w-full text-left text-sm">
                                             <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
                                                 <tr>
+                                                    <th className="px-5 sm:px-6 py-3 w-14">S No.</th>
                                                     <th className="px-5 sm:px-6 py-3">Subject</th>
                                                     <th className="px-5 sm:px-6 py-3">Marks Obtained</th>
                                                     <th className="px-5 sm:px-6 py-3">Full Marks</th>
@@ -125,7 +130,7 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                                                {exam.schedules.map((sch) => {
+                                                {exam.schedules.map((sch, idx) => {
                                                     const mark = sch.marks?.[0];
                                                     const passed =
                                                         mark &&
@@ -136,6 +141,9 @@ export default function StudentExams({ schedules = [], publishedResults = [], en
                                                             key={sch.id}
                                                             className="hover:bg-amber-50/20 transition-colors"
                                                         >
+                                                            <td className="px-5 sm:px-6 py-3.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 tabular-nums whitespace-nowrap">
+                                                                {idx + 1}
+                                                            </td>
                                                             <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white">
                                                                 {sch.subject?.name}
                                                             </td>
