@@ -100,6 +100,7 @@ export default function SuperAdminDashboard({
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                                    <th className="py-2 pr-3 w-14">S No.</th>
                                     <th className="py-2">School</th>
                                     <th className="py-2">Code</th>
                                     <th className="py-2">Plan</th>
@@ -108,8 +109,9 @@ export default function SuperAdminDashboard({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800">
-                                {tenants.map((t) => (
+                                {tenants.map((t, idx) => (
                                     <tr key={t.id}>
+                                        <td className="py-3 pr-3 text-xs font-semibold text-slate-400 tabular-nums">{idx + 1}</td>
                                         <td className="py-3 font-medium text-white">
                                             <div>{t.name}</div>
                                             <div className="text-xs text-slate-400">{t.email}</div>
@@ -222,6 +224,7 @@ export default function SuperAdminDashboard({
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                                    <th className="py-2 pr-3 w-14">S No.</th>
                                     <th className="py-2">Invoice #</th>
                                     <th className="py-2">School</th>
                                     <th className="py-2">Amount</th>
@@ -229,8 +232,9 @@ export default function SuperAdminDashboard({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800">
-                                {invoices.map((inv) => (
+                                {invoices.map((inv, idx) => (
                                     <tr key={inv.id}>
+                                        <td className="py-2 pr-3 text-xs font-semibold text-slate-400 tabular-nums">{idx + 1}</td>
                                         <td className="py-2 font-mono text-xs">{inv.invoice_number}</td>
                                         <td className="py-2">{inv.tenant?.name}</td>
                                         <td className="py-2">{inv.currency} {inv.amount}</td>

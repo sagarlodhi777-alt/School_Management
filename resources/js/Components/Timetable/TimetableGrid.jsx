@@ -26,6 +26,7 @@ export default function TimetableGrid({
                 <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
                         <tr>
+                            <th className="px-4 py-3 font-semibold w-14 border-r border-slate-200 dark:border-slate-800">S No.</th>
                             <th className="px-4 py-3 font-semibold w-40 border-r border-slate-200 dark:border-slate-800">Period / Time</th>
                             {days.map((day) => (
                                 <th key={day} className="px-4 py-3 font-semibold capitalize min-w-[140px] border-r border-slate-100 dark:border-slate-800 last:border-r-0">
@@ -35,8 +36,11 @@ export default function TimetableGrid({
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {periods.map((period) => (
+                        {periods.map((period, idx) => (
                             <tr key={period.id} className={period.is_break ? 'bg-amber-50/40 dark:bg-amber-500/10' : 'hover:bg-slate-50/40 dark:hover:bg-slate-800/30'}>
+                                <td className="px-4 py-3 border-r border-slate-200 dark:border-slate-800 align-top font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                                    {idx + 1}
+                                </td>
                                 <td className="px-4 py-3 border-r border-slate-200 dark:border-slate-800 align-top">
                                     <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                         {period.is_break && <Coffee className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}

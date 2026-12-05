@@ -66,6 +66,7 @@ export default function ParentExams({ children = [], activeChild, enrolled, sche
                                         <table className="w-full text-left text-sm">
                                             <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-stone-200/80 dark:border-slate-800">
                                                 <tr>
+                                                    <th className="px-4 py-3 w-14">S No.</th>
                                                     <th className="px-4 py-3">Subject</th>
                                                     <th className="px-4 py-3">Pass / Full</th>
                                                     <th className="px-4 py-3">Obtained</th>
@@ -75,8 +76,9 @@ export default function ParentExams({ children = [], activeChild, enrolled, sche
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                                                {exam.subjects.map((sub) => (
+                                                {exam.subjects.map((sub, idx) => (
                                                     <tr key={sub.schedule_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                                                        <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
                                                         <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
                                                             {sub.subject_name} <span className="font-mono text-xs text-slate-400">({sub.subject_code})</span>
                                                         </td>

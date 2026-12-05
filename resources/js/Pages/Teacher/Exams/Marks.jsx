@@ -57,6 +57,7 @@ export default function TeacherExamMarks({ schedule, enrollments, existingMarks 
                     <table className="w-full text-left text-sm">
                         <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
                             <tr>
+                                <th className="px-4 py-3.5 w-14">S No.</th>
                                 <th className="px-4 py-3.5">Roll #</th>
                                 <th className="px-4 py-3.5">Student</th>
                                 <th className="px-4 py-3.5">Absent</th>
@@ -65,10 +66,11 @@ export default function TeacherExamMarks({ schedule, enrollments, existingMarks 
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {enrollments.map((enr) => {
+                            {enrollments.map((enr, idx) => {
                                 const row = data.marks.find((m) => m.student_id === enr.student_id) || { marks_obtained: 0, is_absent: false, remarks: '' };
                                 return (
                                     <tr key={enr.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
                                         <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{enr.roll_number || '—'}</td>
                                         <td className="px-4 py-3">
                                             <p className="font-semibold text-slate-900 dark:text-white">{enr.student?.name}</p>
