@@ -10,12 +10,16 @@ use App\Models\Examination;
 use App\Models\ExamSchedule;
 use App\Models\Expense;
 use App\Models\FeePayment;
+use App\Models\FeeStructure;
 use App\Models\Homework;
 use App\Models\HomeworkSubmission;
 use App\Models\LibraryBook;
 use App\Models\LibraryBookCopy;
+use App\Models\LibraryFine;
 use App\Models\LibraryIssue;
+use App\Models\LibraryMembership;
 use App\Models\ParentAccount;
+use App\Models\ParentTeacherMessage;
 use App\Models\PayrollRecord;
 use App\Models\Period;
 use App\Models\SchoolClass;
@@ -32,6 +36,7 @@ use App\Models\StudentTransportAllocation;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAttendance;
+use App\Models\TeacherSubjectAssignment;
 use App\Models\Timetable;
 use App\Models\TransportRoute;
 use App\Models\TransportVehicle;
@@ -190,9 +195,16 @@ class PanelDashboardController extends Controller
     {
         $teacher = Auth::guard('teacher')->user();
         $todayDay = strtolower(now()->format('l'));
+        $today = now()->toDateString();
 
-        $subjectAssignments = $teacher->subjectAssignments()->where('status', 'active')->get();
-        $classTeachers = $teacher->classTeacherAssignments()->where('status', 'active')->get();
+        $subjectAssignments = $teacher->subjectAssignments()
+            ->where('status', 'active')
+            ->with(['schoolClass:id,name', 'section:id,name', 'subject:id,name,code'])
+            ->get();
+        $classTeachers = $teacher->classTeacherAssignments()
+            ->where('status', 'active')
+            ->with(['schoolClass:id,name', 'section:id,name'])
+            ->get();
 
         $sectionPairs = $subjectAssignments
             ->map(fn ($a) => [$a->academic_year_id, $a->school_class_id, $a->section_id])
@@ -200,9 +212,9 @@ class PanelDashboardController extends Controller
             ->unique(fn ($p) => implode('-', $p))
             ->values();
 
-        $totalStudents = 0;
+        $studentIds = collect();
         if ($sectionPairs->isNotEmpty()) {
-            $totalStudents = StudentEnrollment::query()
+            $studentIds = StudentEnrollment::query()
                 ->where('status', 'enrolled')
                 ->where(function ($query) use ($sectionPairs) {
                     foreach ($sectionPairs as [$yearId, $classId, $sectionId]) {
@@ -211,8 +223,39 @@ class PanelDashboardController extends Controller
                             ->where('section_id', $sectionId));
                     }
                 })
-                ->count();
+                ->pluck('student_id')
+                ->unique()
+                ->values();
         }
+
+        $totalStudents = $studentIds->count();
+
+        $assignedClassesList = $sectionPairs->map(function ($pair) use ($subjectAssignments, $classTeachers) {
+            [$yearId, $classId, $sectionId] = $pair;
+            $subMatches = $subjectAssignments->filter(
+                fn ($a) => $a->academic_year_id == $yearId && $a->school_class_id == $classId && $a->section_id == $sectionId
+            );
+            $ctMatch = $classTeachers->first(
+                fn ($a) => $a->academic_year_id == $yearId && $a->school_class_id == $classId && $a->section_id == $sectionId
+            );
+            $first = $ctMatch ?? $subMatches->first();
+
+            $studentsCount = StudentEnrollment::query()
+                ->where('status', 'enrolled')
+                ->where('academic_year_id', $yearId)
+                ->where('school_class_id', $classId)
+                ->where('section_id', $sectionId)
+                ->count();
+
+            return [
+                'key' => "{$yearId}-{$classId}-{$sectionId}",
+                'class_name' => $first?->schoolClass?->name ?? 'Class',
+                'section_name' => $first?->section?->name ?? 'A',
+                'is_class_teacher' => (bool) $ctMatch,
+                'subjects' => $subMatches->map(fn ($s) => $s->subject?->name)->filter()->unique()->values()->all(),
+                'students_count' => $studentsCount,
+            ];
+        })->values();
 
         $todayTimetable = Timetable::query()
             ->where('teacher_id', $teacher->id)
@@ -223,11 +266,30 @@ class PanelDashboardController extends Controller
             ->sortBy(fn ($t) => $t->period?->sort_order ?? 0)
             ->values();
 
+        $pendingLeavesQuery = StudentLeaveRequest::query()
+            ->whereIn('student_id', $studentIds->isEmpty() ? [-1] : $studentIds)
+            ->where('status', 'pending');
+
+        $teacherMembershipIds = LibraryMembership::query()
+            ->where('teacher_id', $teacher->id)
+            ->where('status', 'active')
+            ->pluck('id');
+
+        $myLibraryIssued = $teacherMembershipIds->isNotEmpty()
+            ? LibraryIssue::whereIn('membership_id', $teacherMembershipIds)->where('status', 'issued')->count()
+            : 0;
+
+        $myLibraryOverdue = $teacherMembershipIds->isNotEmpty()
+            ? LibraryIssue::whereIn('membership_id', $teacherMembershipIds)->where('status', 'issued')->whereDate('due_date', '<', $today)->count()
+            : 0;
+
         return Inertia::render('Dashboard/TeacherDashboard', [
             'user' => [
                 'id' => $teacher->id,
                 'name' => $teacher->name,
                 'email' => $teacher->email,
+                'employee_id' => $teacher->employee_id,
+                'department' => $teacher->department,
                 'status' => $teacher->status,
             ],
             'stats' => [
@@ -236,7 +298,23 @@ class PanelDashboardController extends Controller
                 'totalStudents' => $totalStudents,
                 'activeHomework' => Homework::where('teacher_id', $teacher->id)->where('status', 'published')->count(),
                 'pendingMarks' => ExamSchedule::where('teacher_id', $teacher->id)->where('marks_status', 'pending')->count(),
+                'pendingLeaves' => (clone $pendingLeavesQuery)->count(),
+                'openMessages' => ParentTeacherMessage::where('teacher_id', $teacher->id)->where('status', 'open')->count(),
+                'libraryIssued' => $myLibraryIssued,
+                'libraryOverdue' => $myLibraryOverdue,
             ],
+            'assignedClassesList' => $assignedClassesList,
+            'pendingLeavesList' => (clone $pendingLeavesQuery)
+                ->with(['student:id,name,admission_no', 'parent:id,name'])
+                ->latest()
+                ->take(5)
+                ->get(),
+            'recentMessages' => ParentTeacherMessage::query()
+                ->where('teacher_id', $teacher->id)
+                ->with(['parent:id,name', 'student:id,name'])
+                ->latest()
+                ->take(5)
+                ->get(),
             'todayTimetable' => $todayTimetable,
             'notifications' => SchoolNotification::query()
                 ->where('status', 'active')
@@ -251,6 +329,7 @@ class PanelDashboardController extends Controller
     {
         $student = Auth::guard('student')->user();
         $todayDay = strtolower(now()->format('l'));
+        $today = now()->toDateString();
 
         $enrollment = $student->enrollments()
             ->where('status', 'enrolled')
@@ -260,7 +339,10 @@ class PanelDashboardController extends Controller
 
         $todayTimetable = collect();
         $pendingHomework = 0;
+        $pendingHomeworkList = collect();
         $upcomingExams = 0;
+        $upcomingExamSchedules = collect();
+        $classSubjectsList = collect();
 
         if ($enrollment) {
             $todayTimetable = Timetable::query()
@@ -274,35 +356,97 @@ class PanelDashboardController extends Controller
                 ->sortBy(fn ($t) => $t->period?->sort_order ?? 0)
                 ->values();
 
-            $publishedHwIds = Homework::query()
+            $publishedHw = Homework::query()
                 ->where('academic_year_id', $enrollment->academic_year_id)
                 ->where('school_class_id', $enrollment->school_class_id)
                 ->where('section_id', $enrollment->section_id)
                 ->where('status', 'published')
-                ->pluck('id');
+                ->with('subject:id,name')
+                ->orderBy('submission_date')
+                ->get(['id', 'title', 'subject_id', 'submission_date']);
 
-            $submittedCount = HomeworkSubmission::query()
+            $submittedIds = HomeworkSubmission::query()
                 ->where('student_id', $student->id)
-                ->whereIn('homework_id', $publishedHwIds)
-                ->count();
+                ->whereIn('homework_id', $publishedHw->pluck('id'))
+                ->pluck('homework_id')
+                ->all();
 
-            $pendingHomework = max(0, $publishedHwIds->count() - $submittedCount);
+            $pendingHomeworkList = $publishedHw
+                ->reject(fn ($hw) => in_array($hw->id, $submittedIds, true))
+                ->take(5)
+                ->values();
+            $pendingHomework = max(0, $publishedHw->count() - count($submittedIds));
 
-            $upcomingExams = ExamSchedule::query()
+            $examSchedulesQuery = ExamSchedule::query()
                 ->where('school_class_id', $enrollment->school_class_id)
                 ->where('section_id', $enrollment->section_id)
-                ->whereDate('exam_date', '>=', now()->toDateString())
-                ->count();
+                ->whereDate('exam_date', '>=', $today);
+
+            $upcomingExams = (clone $examSchedulesQuery)->count();
+            $upcomingExamSchedules = (clone $examSchedulesQuery)
+                ->with(['examination:id,name', 'subject:id,name,code'])
+                ->orderBy('exam_date')
+                ->take(5)
+                ->get(['id', 'examination_id', 'subject_id', 'exam_date', 'start_time', 'end_time', 'room_number']);
+
+            $teacherBySubject = TeacherSubjectAssignment::query()
+                ->where('academic_year_id', $enrollment->academic_year_id)
+                ->where('school_class_id', $enrollment->school_class_id)
+                ->where('section_id', $enrollment->section_id)
+                ->where('status', 'active')
+                ->with('teacher:id,name')
+                ->get()
+                ->keyBy('subject_id');
+
+            $classSubjectsList = ClassSubject::query()
+                ->where('academic_year_id', $enrollment->academic_year_id)
+                ->where('school_class_id', $enrollment->school_class_id)
+                ->where('status', 'active')
+                ->with('subject:id,name,code,type')
+                ->get()
+                ->map(fn ($cs) => [
+                    'id' => $cs->id,
+                    'name' => $cs->subject?->name,
+                    'code' => $cs->subject?->code,
+                    'type' => $cs->subject?->type,
+                    'teacher' => $teacherBySubject->get($cs->subject_id)?->teacher?->name,
+                ])
+                ->values();
         }
 
         $attendanceAll = StudentAttendance::where('student_id', $student->id)->get();
         $attTotal = $attendanceAll->count();
-        $attPresent = $attendanceAll->whereIn('status', ['present', 'late'])->count();
+        $attPresentCount = $attendanceAll->where('status', 'present')->count();
+        $attAbsentCount = $attendanceAll->where('status', 'absent')->count();
+        $attLateCount = $attendanceAll->where('status', 'late')->count();
+        $attPresent = $attPresentCount + $attLateCount;
         $attPercentage = $attTotal > 0 ? round(($attPresent / $attTotal) * 100, 1) : 0;
 
         $fees = $student->studentFees()->get();
         $totalFee = round($fees->sum(fn ($f) => $f->net_amount), 2);
         $paidFee = round((float) $fees->sum('paid_amount'), 2);
+
+        $transportAllocation = StudentTransportAllocation::query()
+            ->where('student_id', $student->id)
+            ->where('status', 'active')
+            ->with(['route:id,name,code', 'vehicle:id,registration_number,name', 'pickupStop:id,stop_name', 'dropStop:id,stop_name'])
+            ->latest()
+            ->first();
+
+        $studentMembershipIds = LibraryMembership::query()
+            ->where('student_id', $student->id)
+            ->where('status', 'active')
+            ->pluck('id');
+
+        $libraryIssuedBooks = $studentMembershipIds->isNotEmpty()
+            ? LibraryIssue::query()
+                ->whereIn('membership_id', $studentMembershipIds)
+                ->where('status', 'issued')
+                ->with('book:id,title,book_code')
+                ->latest('issue_date')
+                ->take(4)
+                ->get(['id', 'book_id', 'issue_date', 'due_date', 'status'])
+            : collect();
 
         return Inertia::render('Dashboard/StudentDashboard', [
             'user' => [
@@ -316,12 +460,22 @@ class PanelDashboardController extends Controller
             'stats' => [
                 'attendancePercentage' => $attPercentage,
                 'attendanceTotal' => $attTotal,
+                'attendancePresent' => $attPresentCount,
+                'attendanceAbsent' => $attAbsentCount,
+                'attendanceLate' => $attLateCount,
                 'pendingHomework' => $pendingHomework,
                 'upcomingExams' => $upcomingExams,
                 'totalFee' => $totalFee,
                 'paidFee' => $paidFee,
                 'pendingFee' => max(0, round($totalFee - $paidFee, 2)),
+                'libraryIssued' => $libraryIssuedBooks->count(),
+                'subjectsCount' => $classSubjectsList->count(),
             ],
+            'classSubjectsList' => $classSubjectsList,
+            'pendingHomeworkList' => $pendingHomeworkList,
+            'upcomingExamSchedules' => $upcomingExamSchedules,
+            'transportAllocation' => $transportAllocation,
+            'libraryIssuedBooks' => $libraryIssuedBooks,
             'todayTimetable' => $todayTimetable,
             'notifications' => SchoolNotification::query()
                 ->where('status', 'active')
@@ -341,11 +495,22 @@ class PanelDashboardController extends Controller
         $totalBilled = (float) StudentFee::selectRaw('COALESCE(SUM(total_amount - discount_amount), 0) as net')->value('net');
         $totalCollected = (float) StudentFee::sum('paid_amount');
 
+        $transportBilled = (float) StudentFee::whereNotNull('transport_allocation_id')
+            ->selectRaw('COALESCE(SUM(total_amount - discount_amount), 0) as net')
+            ->value('net');
+        $transportPaid = (float) StudentFee::whereNotNull('transport_allocation_id')->sum('paid_amount');
+
+        $libraryFinesPending = (float) LibraryFine::whereIn('status', ['unpaid', 'partial'])
+            ->selectRaw('COALESCE(SUM(fine_amount - paid_amount - waived_amount), 0) as due')
+            ->value('due');
+
         return Inertia::render('Dashboard/AccountantDashboard', [
             'user' => [
                 'id' => $accountant->id,
                 'name' => $accountant->name,
                 'email' => $accountant->email,
+                'employee_id' => $accountant->employee_id,
+                'designation' => $accountant->designation,
                 'status' => $accountant->status,
             ],
             'stats' => [
@@ -355,7 +520,24 @@ class PanelDashboardController extends Controller
                 'todayCollection' => (float) FeePayment::whereDate('payment_date', $today)->sum('amount'),
                 'monthlyCollection' => (float) FeePayment::whereDate('payment_date', '>=', $monthStart)->sum('amount'),
                 'monthlyExpenses' => (float) Expense::whereDate('expense_date', '>=', $monthStart)->sum('amount'),
+                'totalExpenses' => (float) Expense::sum('amount'),
+                'transportFeesPending' => max(0, round($transportBilled - $transportPaid, 2)),
+                'libraryFinesPending' => max(0, round($libraryFinesPending, 2)),
+                'pendingPayrollsCount' => PayrollRecord::whereIn('status', ['draft', 'approved'])->count(),
+                'paidPayroll' => (float) PayrollRecord::where('status', 'paid')->sum('net_salary'),
+                'activeStructuresCount' => FeeStructure::where('status', 'active')->count(),
             ],
+            'pendingDuesList' => StudentFee::query()
+                ->whereIn('status', ['pending', 'partial'])
+                ->with(['student:id,name,admission_no', 'feeCategory:id,name'])
+                ->orderBy('due_date')
+                ->take(6)
+                ->get(),
+            'recentExpenses' => Expense::query()
+                ->with('category:id,name')
+                ->latest('expense_date')
+                ->take(5)
+                ->get(['id', 'title', 'amount', 'expense_date', 'payment_method', 'expense_category_id']),
             'recentPayments' => FeePayment::query()
                 ->with(['student:id,name,admission_no', 'studentFee:id,title'])
                 ->latest('payment_date')
@@ -374,6 +556,7 @@ class PanelDashboardController extends Controller
         );
 
         $currentYear = AcademicYear::where('is_current', true)->value('name') ?? 'Not Set';
+        $todayDay = strtolower(now()->format('l'));
 
         $attendance = $activeChild
             ? $portalService->getAttendanceData($activeChild)
@@ -397,6 +580,60 @@ class PanelDashboardController extends Controller
         $activities = $activeChild
             ? $portalService->getUpcomingActivities($activeChild)
             : ['upcomingHomework' => collect(), 'upcomingExams' => collect()];
+
+        $todayTimetable = collect();
+        $transportAllocation = null;
+        $librarySummary = ['issued' => 0, 'overdue' => 0];
+        $recentLeaves = collect();
+        $openMessagesCount = 0;
+
+        if ($activeChild) {
+            $childEnr = $activeChild->current_enrollment;
+            if ($childEnr) {
+                $todayTimetable = Timetable::query()
+                    ->where('academic_year_id', $childEnr->academic_year_id)
+                    ->where('school_class_id', $childEnr->school_class_id)
+                    ->where('section_id', $childEnr->section_id)
+                    ->where('day_of_week', $todayDay)
+                    ->where('status', 'active')
+                    ->with(['period:id,name,start_time,end_time,sort_order', 'subject:id,name', 'teacher:id,name'])
+                    ->get()
+                    ->sortBy(fn ($t) => $t->period?->sort_order ?? 0)
+                    ->values();
+            }
+
+            $transportAllocation = StudentTransportAllocation::query()
+                ->where('student_id', $activeChild->id)
+                ->where('status', 'active')
+                ->with(['route:id,name,code', 'vehicle:id,registration_number,name', 'pickupStop:id,stop_name', 'dropStop:id,stop_name'])
+                ->latest()
+                ->first();
+
+            $childMembershipIds = LibraryMembership::query()
+                ->where('student_id', $activeChild->id)
+                ->where('status', 'active')
+                ->pluck('id');
+
+            if ($childMembershipIds->isNotEmpty()) {
+                $librarySummary = [
+                    'issued' => LibraryIssue::whereIn('membership_id', $childMembershipIds)->where('status', 'issued')->count(),
+                    'overdue' => LibraryIssue::whereIn('membership_id', $childMembershipIds)->where('status', 'issued')->whereDate('due_date', '<', now()->toDateString())->count(),
+                ];
+            }
+
+            $recentLeaves = StudentLeaveRequest::query()
+                ->where('parent_id', $parent->id)
+                ->where('student_id', $activeChild->id)
+                ->latest()
+                ->take(4)
+                ->get(['id', 'leave_type', 'start_date', 'end_date', 'status']);
+
+            $openMessagesCount = ParentTeacherMessage::query()
+                ->where('parent_id', $parent->id)
+                ->where('student_id', $activeChild->id)
+                ->where('status', 'open')
+                ->count();
+        }
 
         $readIds = $portalService->getReadNotificationIds($parent);
         $notifications = $portalService->notificationQueryForParent($parent, $children)
@@ -429,6 +666,11 @@ class PanelDashboardController extends Controller
             'recentPayments' => $feeData['payments']->take(4)->values(),
             'upcomingHomework' => $activities['upcomingHomework'],
             'upcomingExams' => $activities['upcomingExams'],
+            'todayTimetable' => $todayTimetable,
+            'transportAllocation' => $transportAllocation,
+            'librarySummary' => $librarySummary,
+            'recentLeaves' => $recentLeaves,
+            'openMessagesCount' => $openMessagesCount,
             'notifications' => $notifications,
         ]);
     }

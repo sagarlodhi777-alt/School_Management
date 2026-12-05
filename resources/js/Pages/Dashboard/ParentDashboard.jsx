@@ -4,10 +4,15 @@ import {
     Award,
     Bell,
     BookOpen,
+    Bus,
     Calendar,
     CalendarCheck2,
+    CalendarOff,
+    Clock,
     CreditCard,
     GraduationCap,
+    Library,
+    MessageSquare,
     Sparkles,
     Users,
 } from 'lucide-react';
@@ -37,6 +42,11 @@ export default function ParentDashboard({
     recentPayments = [],
     upcomingHomework = [],
     upcomingExams = [],
+    todayTimetable = [],
+    transportAllocation = null,
+    librarySummary = { issued: 0, overdue: 0 },
+    recentLeaves = [],
+    openMessagesCount = 0,
     notifications = [],
 }) {
     const enr = activeChild?.current_enrollment;
@@ -282,15 +292,27 @@ export default function ParentDashboard({
                                                 {latestResult.percentage}% {latestResult.grade ? `(${latestResult.grade})` : ''}
                                             </span>
                                         </div>
-                                        <div className="divide-y divide-stone-100 dark:divide-slate-800">
-                                            {latestResult.subjects.map((sub) => (
-                                                <div key={sub.schedule_id} className="py-2.5 flex items-center justify-between text-xs sm:text-sm">
-                                                    <span className="font-medium text-slate-800 dark:text-slate-200">{sub.subject_name}</span>
-                                                    <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
-                                                        {sub.is_absent ? 'Absent' : `${sub.marks_obtained ?? '—'} / ${sub.full_marks}`}
-                                                    </span>
-                                                </div>
-                                            ))}
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left text-xs sm:text-sm">
+                                                <thead className="border-b border-stone-200 text-[11px] uppercase text-slate-500">
+                                                    <tr>
+                                                        <th className="py-2 pr-3 w-12">S No.</th>
+                                                        <th className="py-2">Subject</th>
+                                                        <th className="py-2 text-right">Marks</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
+                                                    {latestResult.subjects.map((sub, idx) => (
+                                                        <tr key={sub.schedule_id}>
+                                                            <td className="py-2.5 pr-3 text-xs font-semibold text-slate-400 tabular-nums">{idx + 1}</td>
+                                                            <td className="py-2.5 font-medium text-slate-800 dark:text-slate-200">{sub.subject_name}</td>
+                                                            <td className="py-2.5 text-right font-semibold text-slate-900 dark:text-white tabular-nums">
+                                                                {sub.is_absent ? 'Absent' : `${sub.marks_obtained ?? '—'} / ${sub.full_marks}`}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 )}
@@ -340,6 +362,108 @@ export default function ParentDashboard({
                                 </div>
                             </div>
                         </Card>
+                    </section>
+
+                    {/* Today's Timetable, Transport, Library, Leaves & Teacher Messages */}
+                    <section className="grid lg:grid-cols-12 gap-6">
+                        <Card className="lg:col-span-6">
+                            <CardHeader
+                                icon={Clock}
+                                iconClassName="bg-amber-50 dark:bg-amber-950/40 text-amber-700 border-amber-200"
+                                title="Today's Class Timetable"
+                                subtitle={`${activeChild.name}'s periods for today`}
+                                action={
+                                    <Link href={`/parent/timetable?student_id=${activeChild.id}`} className="text-xs font-semibold text-amber-700 hover:underline">
+                                        Full Timetable
+                                    </Link>
+                                }
+                            />
+                            <div className="divide-y divide-stone-100 dark:divide-slate-800">
+                                {todayTimetable.length === 0 ? (
+                                    <p className="p-6 text-center text-xs text-slate-500">No classes scheduled for today.</p>
+                                ) : (
+                                    todayTimetable.map((slot) => (
+                                        <div key={slot.id} className="px-5 py-3 flex items-center justify-between gap-2 text-xs">
+                                            <div>
+                                                <p className="font-semibold text-slate-900 dark:text-white">{slot.subject?.name}</p>
+                                                <p className="text-slate-500">{slot.teacher?.name || 'Teacher'} · {slot.period?.name}</p>
+                                            </div>
+                                            <span className="font-mono font-semibold text-amber-700">
+                                                {slot.period?.start_time?.slice(0, 5)} – {slot.period?.end_time?.slice(0, 5)}
+                                            </span>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </Card>
+
+                        <div className="lg:col-span-6 space-y-4">
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                <Link
+                                    href={`/parent/transport?student_id=${activeChild.id}`}
+                                    className="rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs hover:border-amber-400 transition-all"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                                            <Bus className="h-4 w-4" />
+                                        </span>
+                                        <ArrowUpRight className="h-4 w-4 text-amber-600" />
+                                    </div>
+                                    <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">Transport Route</p>
+                                    <p className="mt-0.5 text-xs text-slate-500 truncate">
+                                        {transportAllocation ? `${transportAllocation.route?.name} (${transportAllocation.vehicle?.registration_number || ''})` : 'No active route'}
+                                    </p>
+                                </Link>
+
+                                <Link
+                                    href={`/parent/library?student_id=${activeChild.id}`}
+                                    className="rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs hover:border-amber-400 transition-all"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                                            <Library className="h-4 w-4" />
+                                        </span>
+                                        <ArrowUpRight className="h-4 w-4 text-amber-600" />
+                                    </div>
+                                    <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">Library Books</p>
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                        {librarySummary.issued} issued · {librarySummary.overdue} overdue
+                                    </p>
+                                </Link>
+                            </div>
+
+                            <div className="rounded-[20px] border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                                        <CalendarOff className="h-4 w-4 text-amber-600" />
+                                        <span>Recent Leave Requests</span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-xs font-semibold">
+                                        <Link href={`/parent/messages?student_id=${activeChild.id}`} className="inline-flex items-center gap-1 text-indigo-600 hover:underline">
+                                            <MessageSquare className="h-3.5 w-3.5" />
+                                            <span>Messages ({openMessagesCount})</span>
+                                        </Link>
+                                        <Link href={`/parent/leave-requests?student_id=${activeChild.id}`} className="text-amber-700 hover:underline">
+                                            View All
+                                        </Link>
+                                    </div>
+                                </div>
+                                {recentLeaves.length === 0 ? (
+                                    <p className="text-xs text-slate-500">No leave requests submitted for this student.</p>
+                                ) : (
+                                    <div className="divide-y divide-stone-100 dark:divide-slate-800">
+                                        {recentLeaves.map((lr) => (
+                                            <div key={lr.id} className="py-2 flex items-center justify-between text-xs">
+                                                <span className="capitalize font-medium text-slate-700 dark:text-slate-300">
+                                                    {lr.leave_type}: {lr.start_date} – {lr.end_date}
+                                                </span>
+                                                <StatusBadge status={lr.status} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </section>
                 </>
             )}
