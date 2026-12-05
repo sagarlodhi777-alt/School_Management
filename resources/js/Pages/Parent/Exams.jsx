@@ -62,40 +62,35 @@ export default function ParentExams({ children = [], activeChild, enrolled, sche
                                             </div>
                                         }
                                     />
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm">
-                                            <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-stone-200/80 dark:border-slate-800">
-                                                <tr>
-                                                    <th className="px-4 py-3 w-14">S No.</th>
-                                                    <th className="px-4 py-3">Subject</th>
-                                                    <th className="px-4 py-3">Pass / Full</th>
-                                                    <th className="px-4 py-3">Obtained</th>
-                                                    <th className="px-4 py-3">Percentage</th>
-                                                    <th className="px-4 py-3">Grade</th>
-                                                    <th className="px-4 py-3">Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                                                {exam.subjects.map((sub, idx) => (
-                                                    <tr key={sub.schedule_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                                                        <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
-                                                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                                                            {sub.subject_name} <span className="font-mono text-xs text-slate-400">({sub.subject_code})</span>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{sub.pass_marks} / {sub.full_marks}</td>
-                                                        <td className="px-4 py-3 font-bold text-slate-900 dark:text-white tabular-nums">
-                                                            {sub.is_absent ? 'Absent' : (sub.marks_obtained ?? '—')}
-                                                        </td>
-                                                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{sub.percentage}%</td>
-                                                        <td className="px-4 py-3 font-semibold text-amber-700 dark:text-amber-400">{sub.grade || '—'}</td>
-                                                        <td className="px-4 py-3">
-                                                            <StatusBadge status={sub.is_absent ? 'absent' : (sub.passed ? 'passed' : 'failed')} />
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                    <DataTable
+                                        columns={[
+                                            { key: 'subject', label: 'Subject' },
+                                            { key: 'pass_full', label: 'Pass / Full' },
+                                            { key: 'obtained', label: 'Obtained' },
+                                            { key: 'percentage', label: 'Percentage' },
+                                            { key: 'grade', label: 'Grade' },
+                                            { key: 'status', label: 'Status' },
+                                        ]}
+                                        dateFilterable={false}
+                                        className="rounded-none border-0 shadow-none"
+                                    >
+                                        {exam.subjects.map((sub) => (
+                                            <tr key={sub.schedule_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                                                <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
+                                                    {sub.subject_name} <span className="font-mono text-xs text-slate-400">({sub.subject_code})</span>
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{sub.pass_marks} / {sub.full_marks}</td>
+                                                <td className="px-4 py-3 font-bold text-slate-900 dark:text-white tabular-nums">
+                                                    {sub.is_absent ? 'Absent' : (sub.marks_obtained ?? '—')}
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{sub.percentage}%</td>
+                                                <td className="px-4 py-3 font-semibold text-amber-700 dark:text-amber-400">{sub.grade || '—'}</td>
+                                                <td className="px-4 py-3">
+                                                    <StatusBadge status={sub.is_absent ? 'absent' : (sub.passed ? 'passed' : 'failed')} />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </DataTable>
                                 </Card>
                             ))
                         )}

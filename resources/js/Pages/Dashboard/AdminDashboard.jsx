@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import AnimatedCounter from '../../Components/Dashboard/AnimatedCounter';
+import DataTable from '../../Components/UI/DataTable';
 import MiniBarChart from '../../Components/UI/MiniBarChart';
 import StatusBadge from '../../Components/UI/StatusBadge';
 
@@ -600,53 +601,42 @@ export default function AdminDashboard({
                     </Link>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
-                            <tr>
-                                <th className="px-5 py-3.5 w-14">S No.</th>
-                                <th className="px-5 py-3.5">Class</th>
-                                <th className="px-5 py-3.5">Sections</th>
-                                <th className="px-5 py-3.5">Class Teacher</th>
-                                <th className="px-5 py-3.5">Subjects</th>
-                                <th className="px-5 py-3.5">Periods</th>
-                                <th className="px-5 py-3.5">Students</th>
-                                <th className="px-5 py-3.5 text-right">Timetable</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {classOverview.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="px-5 py-8 text-center text-slate-500">
-                                        No active classes configured yet.
-                                    </td>
-                                </tr>
-                            ) : (
-                                classOverview.map((cls, idx) => (
-                                    <tr key={cls.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                                        <td className="px-5 py-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
-                                        <td className="px-5 py-3 font-semibold text-slate-900 dark:text-white">
-                                            {cls.name} <span className="font-mono text-xs text-slate-400">({cls.code})</span>
-                                        </td>
-                                        <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.sections_count}</td>
-                                        <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{cls.class_teacher || 'Unassigned'}</td>
-                                        <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.mapped_subjects}</td>
-                                        <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.period_count}</td>
-                                        <td className="px-5 py-3 font-bold text-blue-600 dark:text-blue-400 tabular-nums">{cls.enrolled_students}</td>
-                                        <td className="px-5 py-3 text-right">
-                                            <Link
-                                                href={`/admin/timetables?school_class_id=${cls.id}`}
-                                                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-                                            >
-                                                View Timetable
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <DataTable
+                    columns={[
+                        { key: 'class', label: 'Class' },
+                        { key: 'sections', label: 'Sections' },
+                        { key: 'class_teacher', label: 'Class Teacher' },
+                        { key: 'subjects', label: 'Subjects' },
+                        { key: 'periods', label: 'Periods' },
+                        { key: 'students', label: 'Students' },
+                        { key: 'timetable', label: 'Timetable', className: 'text-right' },
+                    ]}
+                    isEmpty={classOverview.length === 0}
+                    emptyState={<p className="text-center text-slate-500">No active classes configured yet.</p>}
+                    dateFilterable={false}
+                    className="rounded-none border-0 shadow-none"
+                >
+                    {classOverview.map((cls) => (
+                        <tr key={cls.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                            <td className="px-5 py-3 font-semibold text-slate-900 dark:text-white">
+                                {cls.name} <span className="font-mono text-xs text-slate-400">({cls.code})</span>
+                            </td>
+                            <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.sections_count}</td>
+                            <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{cls.class_teacher || 'Unassigned'}</td>
+                            <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.mapped_subjects}</td>
+                            <td className="px-5 py-3 text-slate-600 dark:text-slate-300 tabular-nums">{cls.period_count}</td>
+                            <td className="px-5 py-3 font-bold text-blue-600 dark:text-blue-400 tabular-nums">{cls.enrolled_students}</td>
+                            <td className="px-5 py-3 text-right">
+                                <Link
+                                    href={`/admin/timetables?school_class_id=${cls.id}`}
+                                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                                >
+                                    View Timetable
+                                </Link>
+                            </td>
+                        </tr>
+                    ))}
+                </DataTable>
             </section>
 
             {/* Recent Students & Pending Leaves */}
@@ -663,46 +653,35 @@ export default function AdminDashboard({
                             All Students
                         </Link>
                     </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80 dark:border-slate-800">
-                                <tr>
-                                    <th className="px-4 py-3 w-12">S No.</th>
-                                    <th className="px-4 py-3">Student</th>
-                                    <th className="px-4 py-3">Admission No</th>
-                                    <th className="px-4 py-3">Class / Section</th>
+                    <DataTable
+                        columns={[
+                            { key: 'student', label: 'Student' },
+                            { key: 'admission_no', label: 'Admission No' },
+                            { key: 'class_section', label: 'Class / Section' },
+                        ]}
+                        isEmpty={recentStudents.length === 0}
+                        emptyState={<p className="text-center text-slate-500">No students admitted yet.</p>}
+                        dateFilterable={false}
+                        className="rounded-none border-0 shadow-none"
+                    >
+                        {recentStudents.map((st) => {
+                            const enr = st.enrollments?.[0];
+                            return (
+                                <tr key={st.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                    <td className="px-4 py-3">
+                                        <Link href={`/admin/students/${st.id}`} className="font-semibold text-slate-900 dark:text-white hover:text-blue-600">
+                                            {st.name}
+                                        </Link>
+                                        <p className="text-xs text-slate-400">{st.email}</p>
+                                    </td>
+                                    <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{st.admission_no || '—'}</td>
+                                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                                        {enr ? `${enr.school_class?.name} - ${enr.section?.name}` : 'Unallocated'}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {recentStudents.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
-                                            No students admitted yet.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    recentStudents.map((st, idx) => {
-                                        const enr = st.enrollments?.[0];
-                                        return (
-                                            <tr key={st.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                                                <td className="px-4 py-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
-                                                <td className="px-4 py-3">
-                                                    <Link href={`/admin/students/${st.id}`} className="font-semibold text-slate-900 dark:text-white hover:text-blue-600">
-                                                        {st.name}
-                                                    </Link>
-                                                    <p className="text-xs text-slate-400">{st.email}</p>
-                                                </td>
-                                                <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{st.admission_no || '—'}</td>
-                                                <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
-                                                    {enr ? `${enr.school_class?.name} - ${enr.section?.name}` : 'Unallocated'}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                            );
+                        })}
+                    </DataTable>
                 </div>
 
                 {/* Pending Leave Requests & Notices */}

@@ -4,6 +4,7 @@ import { CalendarCheck2, Save } from 'lucide-react';
 import TeacherLayout from '../../Layouts/TeacherLayout';
 import Button from '../../Components/UI/Button';
 import Card from '../../Components/UI/Card';
+import DataTable from '../../Components/UI/DataTable';
 import EmptyState from '../../Components/UI/EmptyState';
 
 const STATUS_OPTIONS = ['present', 'absent', 'late', 'leave'];
@@ -97,69 +98,64 @@ export default function TeacherAttendance({ assignedGroups, activeGroup, enrollm
 
                     <form onSubmit={(e) => { e.preventDefault(); post('/teacher/attendance'); }}>
                         <Card>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm">
-                                    <thead className="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
-                                        <tr>
-                                            <th className="px-4 py-3.5 w-14">S No.</th>
-                                            <th className="px-4 py-3.5">Roll #</th>
-                                            <th className="px-4 py-3.5">Student</th>
-                                            <th className="px-4 py-3.5">Status</th>
-                                            <th className="px-4 py-3.5">Remarks</th>
+                            <DataTable
+                                columns={[
+                                    { key: 'roll', label: 'Roll #' },
+                                    { key: 'student', label: 'Student' },
+                                    { key: 'status', label: 'Status' },
+                                    { key: 'remarks', label: 'Remarks' },
+                                ]}
+                                isEmpty={enrollments.length === 0}
+                                emptyState={
+                                    <p className="text-center text-slate-500 dark:text-slate-400">
+                                        No students enrolled in this class section.
+                                    </p>
+                                }
+                                dateFilterable={false}
+                                filterable={false}
+                                paginate={false}
+                                className="rounded-none border-0 shadow-none"
+                            >
+                                {enrollments.map((enr) => {
+                                    const rec = data.records.find((r) => r.student_id === enr.student_id) || { status: 'present', remarks: '' };
+                                    return (
+                                        <tr key={enr.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                            <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{enr.roll_number || '—'}</td>
+                                            <td className="px-4 py-3">
+                                                <p className="font-semibold text-slate-900 dark:text-white">{enr.student?.name}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">{enr.student?.admission_no}</p>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {STATUS_OPTIONS.map((st) => (
+                                                        <button
+                                                            key={st}
+                                                            type="button"
+                                                            onClick={() => updateRecord(enr.student_id, 'status', st)}
+                                                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize border transition ${
+                                                                rec.status === st
+                                                                    ? STATUS_ACTIVE_STYLES[st]
+                                                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                                                            }`}
+                                                        >
+                                                            {st}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <input
+                                                    type="text"
+                                                    value={rec.remarks}
+                                                    onChange={(e) => updateRecord(enr.student_id, 'remarks', e.target.value)}
+                                                    placeholder="Optional note"
+                                                    className="erp-input py-1.5 text-xs"
+                                                />
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                        {enrollments.length === 0 ? (
-                                            <tr>
-                                                <td colSpan={5} className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
-                                                    No students enrolled in this class section.
-                                                </td>
-                                            </tr>
-                                        ) : (
-                                            enrollments.map((enr, idx) => {
-                                                const rec = data.records.find((r) => r.student_id === enr.student_id) || { status: 'present', remarks: '' };
-                                                return (
-                                                    <tr key={enr.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                                                        <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
-                                                        <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{enr.roll_number || '—'}</td>
-                                                        <td className="px-4 py-3">
-                                                            <p className="font-semibold text-slate-900 dark:text-white">{enr.student?.name}</p>
-                                                            <p className="text-xs text-slate-500 dark:text-slate-400">{enr.student?.admission_no}</p>
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            <div className="flex flex-wrap gap-1.5">
-                                                                {STATUS_OPTIONS.map((st) => (
-                                                                    <button
-                                                                        key={st}
-                                                                        type="button"
-                                                                        onClick={() => updateRecord(enr.student_id, 'status', st)}
-                                                                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize border transition ${
-                                                                            rec.status === st
-                                                                                ? STATUS_ACTIVE_STYLES[st]
-                                                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
-                                                                        }`}
-                                                                    >
-                                                                        {st}
-                                                                    </button>
-                                                                ))}
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-3">
-                                                            <input
-                                                                type="text"
-                                                                value={rec.remarks}
-                                                                onChange={(e) => updateRecord(enr.student_id, 'remarks', e.target.value)}
-                                                                placeholder="Optional note"
-                                                                className="erp-input py-1.5 text-xs"
-                                                            />
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
+                                    );
+                                })}
+                            </DataTable>
 
                             {enrollments.length > 0 && (
                                 <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-3">

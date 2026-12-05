@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { CheckCircle2, Clock, CreditCard, Printer, Receipt, Wallet } from 'lucide-react';
 import StudentLayout from '../../Layouts/StudentLayout';
+import DataTable from '../../Components/UI/DataTable';
 import StatusBadge from '../../Components/UI/StatusBadge';
 import AnimatedCounter from '../../Components/Dashboard/AnimatedCounter';
 import StudentEmptyState from '../../Components/Student/StudentEmptyState';
@@ -90,67 +91,55 @@ export default function StudentFees({ fees = [], payments = [], summary }) {
                     <h2 className="text-base font-bold text-[#1F2937] dark:text-white">Fee Records</h2>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
-                            <tr>
-                                <th className="px-5 sm:px-6 py-3.5 w-14">S No.</th>
-                                <th className="px-5 sm:px-6 py-3.5">Fee Title</th>
-                                <th className="px-5 sm:px-6 py-3.5">Net Amount</th>
-                                <th className="px-5 sm:px-6 py-3.5">Paid</th>
-                                <th className="px-5 sm:px-6 py-3.5">Pending</th>
-                                <th className="px-5 sm:px-6 py-3.5">Due Date</th>
-                                <th className="px-5 sm:px-6 py-3.5">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                            {fees.length === 0 ? (
-                                <tr>
-                                    <td colSpan={7} className="p-6">
-                                        <StudentEmptyState
-                                            icon={CreditCard}
-                                            title="No fees assigned yet."
-                                        />
-                                    </td>
-                                </tr>
-                            ) : (
-                                fees.map((fee, idx) => (
-                                    <tr
-                                        key={fee.id}
-                                        className="hover:bg-amber-50/25 transition-colors"
-                                    >
-                                        <td className="px-5 sm:px-6 py-3.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 tabular-nums whitespace-nowrap">
-                                            {idx + 1}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white">
-                                            {fee.title}{' '}
-                                            {fee.fee_category?.name && (
-                                                <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400">
-                                                    ({fee.fee_category.name})
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 font-medium text-[#1F2937] dark:text-white tabular-nums">
-                                            ${formatCurrency(fee.net_amount)}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#10B981] tabular-nums">
-                                            ${formatCurrency(fee.paid_amount)}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 font-bold text-[#E11D48] tabular-nums">
-                                            ${formatCurrency(fee.balance_amount)}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] dark:text-slate-400 whitespace-nowrap">
-                                            {fee.due_date || '—'}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
-                                            <StatusBadge status={fee.status} />
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <DataTable
+                    columns={[
+                        { key: 'title', label: 'Fee Title' },
+                        { key: 'net_amount', label: 'Net Amount' },
+                        { key: 'paid_amount', label: 'Paid' },
+                        { key: 'balance_amount', label: 'Pending' },
+                        { key: 'due_date', label: 'Due Date' },
+                        { key: 'status', label: 'Status' },
+                    ]}
+                    isEmpty={fees.length === 0}
+                    emptyState={
+                        <StudentEmptyState
+                            icon={CreditCard}
+                            title="No fees assigned yet."
+                        />
+                    }
+                    className="rounded-none border-0 shadow-none"
+                >
+                    {fees.map((fee) => (
+                        <tr
+                            key={fee.id}
+                            className="hover:bg-amber-50/25 transition-colors"
+                        >
+                            <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white">
+                                {fee.title}{' '}
+                                {fee.fee_category?.name && (
+                                    <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400">
+                                        ({fee.fee_category.name})
+                                    </span>
+                                )}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 font-medium text-[#1F2937] dark:text-white tabular-nums">
+                                ${formatCurrency(fee.net_amount)}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#10B981] tabular-nums">
+                                ${formatCurrency(fee.paid_amount)}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 font-bold text-[#E11D48] tabular-nums">
+                                ${formatCurrency(fee.balance_amount)}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] dark:text-slate-400 whitespace-nowrap">
+                                {fee.due_date || '—'}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
+                                <StatusBadge status={fee.status} />
+                            </td>
+                        </tr>
+                    ))}
+                </DataTable>
             </section>
 
             {/* Payment History & Receipts */}

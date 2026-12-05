@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import Card from '@/Components/UI/Card';
+import DataTable from '@/Components/UI/DataTable';
 import { Activity, Database, HardDrive, ShieldAlert, CheckCircle2, Download, RefreshCw } from 'lucide-react';
 
 export default function SystemHealth({ metrics = {} }) {
@@ -92,48 +93,37 @@ export default function SystemHealth({ metrics = {} }) {
                     <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-white">
                         Verified Database Backups
                     </h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
-                                    <th className="py-2 pr-3 w-12">S No.</th>
-                                    <th className="py-2">Backup Name</th>
-                                    <th className="py-2">Type</th>
-                                    <th className="py-2">Size</th>
-                                    <th className="py-2">SHA-256 Checksum</th>
-                                    <th className="py-2">Created</th>
-                                    <th className="py-2 text-right">Download</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {(metrics.backups || []).map((b, idx) => (
-                                    <tr key={b.id}>
-                                        <td className="py-2 pr-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
-                                        <td className="py-2 font-medium text-slate-800 dark:text-slate-200">{b.backup_name}</td>
-                                        <td className="py-2">{b.backup_type}</td>
-                                        <td className="py-2">{(b.file_size / 1024).toFixed(1)} KB</td>
-                                        <td className="py-2 font-mono text-xs text-slate-500">{b.checksum_sha256?.slice(0, 16)}…</td>
-                                        <td className="py-2 text-xs text-slate-500">{new Date(b.created_at).toLocaleString()}</td>
-                                        <td className="py-2 text-right">
-                                            <a
-                                                href={`/admin/system-health/backups/${b.id}/download`}
-                                                className="inline-flex items-center gap-1 rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
-                                            >
-                                                <Download className="h-3 w-3" /> Download
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {(metrics.backups || []).length === 0 && (
-                                    <tr>
-                                        <td colSpan={7} className="py-6 text-center text-slate-400">
-                                            No backups created yet.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                    <DataTable
+                        columns={[
+                            { key: 'backup_name', label: 'Backup Name' },
+                            { key: 'type', label: 'Type' },
+                            { key: 'size', label: 'Size' },
+                            { key: 'checksum', label: 'SHA-256 Checksum' },
+                            { key: 'created', label: 'Created' },
+                            { key: 'download', label: 'Download', className: 'text-right' },
+                        ]}
+                        isEmpty={(metrics.backups || []).length === 0}
+                        emptyState={<p className="text-center text-slate-400">No backups created yet.</p>}
+                        className="rounded-none border-0 shadow-none"
+                    >
+                        {(metrics.backups || []).map((b) => (
+                            <tr key={b.id} data-date={b.created_at ? String(b.created_at).slice(0, 10) : ''}>
+                                <td className="px-5 py-3 font-medium text-slate-800 dark:text-slate-200">{b.backup_name}</td>
+                                <td className="px-5 py-3">{b.backup_type}</td>
+                                <td className="px-5 py-3">{(b.file_size / 1024).toFixed(1)} KB</td>
+                                <td className="px-5 py-3 font-mono text-xs text-slate-500">{b.checksum_sha256?.slice(0, 16)}…</td>
+                                <td className="px-5 py-3 text-xs text-slate-500">{new Date(b.created_at).toLocaleString()}</td>
+                                <td className="px-5 py-3 text-right">
+                                    <a
+                                        href={`/admin/system-health/backups/${b.id}/download`}
+                                        className="inline-flex items-center gap-1 rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+                                    >
+                                        <Download className="h-3 w-3" /> Download
+                                    </a>
+                                </td>
+                            </tr>
+                        ))}
+                    </DataTable>
                 </Card>
 
                 {/* Recent Login Activity */}
@@ -144,42 +134,38 @@ export default function SystemHealth({ metrics = {} }) {
                             Recent Login Activity Audit
                         </h2>
                     </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
-                                    <th className="py-2 pr-3 w-12">S No.</th>
-                                    <th className="py-2">Guard</th>
-                                    <th className="py-2">Email</th>
-                                    <th className="py-2">Status</th>
-                                    <th className="py-2">IP Address</th>
-                                    <th className="py-2">Timestamp</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {(metrics.recent_logins || []).map((l, idx) => (
-                                    <tr key={l.id}>
-                                        <td className="py-2 pr-3 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
-                                        <td className="py-2 uppercase text-xs font-semibold">{l.guard}</td>
-                                        <td className="py-2">{l.email}</td>
-                                        <td className="py-2">
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                                                    l.status === 'success'
-                                                        ? 'bg-emerald-100 text-emerald-700'
-                                                        : 'bg-rose-100 text-rose-700'
-                                                }`}
-                                            >
-                                                {l.status}
-                                            </span>
-                                        </td>
-                                        <td className="py-2 font-mono text-xs">{l.ip_address}</td>
-                                        <td className="py-2 text-xs text-slate-500">{new Date(l.created_at).toLocaleString()}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <DataTable
+                        columns={[
+                            { key: 'guard', label: 'Guard', filterable: true },
+                            { key: 'email', label: 'Email' },
+                            { key: 'status', label: 'Status' },
+                            { key: 'ip_address', label: 'IP Address' },
+                            { key: 'timestamp', label: 'Timestamp' },
+                        ]}
+                        isEmpty={(metrics.recent_logins || []).length === 0}
+                        emptyState={<p className="text-center text-slate-400">No login activity recorded.</p>}
+                        className="rounded-none border-0 shadow-none"
+                    >
+                        {(metrics.recent_logins || []).map((l) => (
+                            <tr key={l.id} data-date={l.created_at ? String(l.created_at).slice(0, 10) : ''}>
+                                <td className="px-5 py-3 uppercase text-xs font-semibold">{l.guard}</td>
+                                <td className="px-5 py-3">{l.email}</td>
+                                <td className="px-5 py-3">
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                            l.status === 'success'
+                                                ? 'bg-emerald-100 text-emerald-700'
+                                                : 'bg-rose-100 text-rose-700'
+                                        }`}
+                                    >
+                                        {l.status}
+                                    </span>
+                                </td>
+                                <td className="px-5 py-3 font-mono text-xs">{l.ip_address}</td>
+                                <td className="px-5 py-3 text-xs text-slate-500">{new Date(l.created_at).toLocaleString()}</td>
+                            </tr>
+                        ))}
+                    </DataTable>
                 </Card>
             </div>
         </AdminLayout>

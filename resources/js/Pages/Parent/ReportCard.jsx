@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowLeft, GraduationCap, Printer } from 'lucide-react';
 import ParentLayout from '../../Layouts/ParentLayout';
 import Button from '../../Components/UI/Button';
+import DataTable from '../../Components/UI/DataTable';
 import StatusBadge from '../../Components/UI/StatusBadge';
 
 export default function ParentReportCard({ student, result, attendanceSummary, school }) {
@@ -71,38 +72,32 @@ export default function ParentReportCard({ student, result, attendanceSummary, s
                 </dl>
 
                 {/* Subject Marks Table */}
-                <div className="overflow-x-auto rounded-2xl border border-stone-200 dark:border-slate-800">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-stone-200 dark:border-slate-800">
-                            <tr>
-                                <th className="px-4 py-3 w-14">S No.</th>
-                                <th className="px-4 py-3">Subject</th>
-                                <th className="px-4 py-3">Full Marks</th>
-                                <th className="px-4 py-3">Pass Marks</th>
-                                <th className="px-4 py-3">Obtained</th>
-                                <th className="px-4 py-3">Grade</th>
-                                <th className="px-4 py-3">Result</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                            {result.subjects.map((sub, idx) => (
-                                <tr key={sub.schedule_id}>
-                                    <td className="px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">{idx + 1}</td>
-                                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{sub.subject_name}</td>
-                                    <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.full_marks}</td>
-                                    <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.pass_marks}</td>
-                                    <td className="px-4 py-3 font-bold tabular-nums text-slate-900 dark:text-white">
-                                        {sub.is_absent ? 'Absent' : (sub.marks_obtained ?? '—')}
-                                    </td>
-                                    <td className="px-4 py-3 font-semibold text-amber-700 dark:text-amber-400">{sub.grade || '—'}</td>
-                                    <td className="px-4 py-3">
-                                        <StatusBadge status={sub.is_absent ? 'absent' : (sub.passed ? 'passed' : 'failed')} />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <DataTable
+                    columns={[
+                        { key: 'subject', label: 'Subject' },
+                        { key: 'full_marks', label: 'Full Marks' },
+                        { key: 'pass_marks', label: 'Pass Marks' },
+                        { key: 'obtained', label: 'Obtained' },
+                        { key: 'grade', label: 'Grade' },
+                        { key: 'result', label: 'Result' },
+                    ]}
+                    dateFilterable={false}
+                >
+                    {result.subjects.map((sub) => (
+                        <tr key={sub.schedule_id}>
+                            <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{sub.subject_name}</td>
+                            <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.full_marks}</td>
+                            <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">{sub.pass_marks}</td>
+                            <td className="px-4 py-3 font-bold tabular-nums text-slate-900 dark:text-white">
+                                {sub.is_absent ? 'Absent' : (sub.marks_obtained ?? '—')}
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-amber-700 dark:text-amber-400">{sub.grade || '—'}</td>
+                            <td className="px-4 py-3">
+                                <StatusBadge status={sub.is_absent ? 'absent' : (sub.passed ? 'passed' : 'failed')} />
+                            </td>
+                        </tr>
+                    ))}
+                </DataTable>
 
                 {/* Overall Summary & Attendance */}
                 <div className="grid sm:grid-cols-2 gap-4">

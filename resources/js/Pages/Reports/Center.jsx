@@ -6,6 +6,7 @@ import TeacherLayout from '@/Layouts/TeacherLayout';
 import StudentLayout from '@/Layouts/StudentLayout';
 import ParentLayout from '@/Layouts/ParentLayout';
 import Card from '@/Components/UI/Card';
+import DataTable from '@/Components/UI/DataTable';
 import MiniBarChart from '@/Components/UI/MiniBarChart';
 
 function StatCard({ title, value, icon: Icon }) {
@@ -518,71 +519,29 @@ export default function ReportCenter({
                                         </div>
                                     )}
 
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm">
-                                            <thead>
-                                                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
-                                                    <th className="px-3 py-2 w-14">S No.</th>
-                                                    {Object.entries(preview.columns || {}).map(([colKey, label]) => (
-                                                        <th key={colKey} className="px-3 py-2">
-                                                            {label}
-                                                        </th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                                                {pagedRows.length > 0 ? (
-                                                    pagedRows.map((row, idx) => (
-                                                        <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
-                                                            <td className="px-3 py-2 text-xs text-slate-400">
-                                                                {(page - 1) * pageSize + idx + 1}
-                                                            </td>
-                                                            {Object.keys(preview.columns || {}).map((colKey) => (
-                                                                <td key={colKey} className="px-3 py-2 text-slate-700 dark:text-slate-200">
-                                                                    {row[colKey]}
-                                                                </td>
-                                                            ))}
-                                                        </tr>
-                                                    ))
-                                                ) : (
-                                                    <tr>
-                                                        <td
-                                                            colSpan={Object.keys(preview.columns || {}).length + 1}
-                                                            className="py-8 text-center text-sm text-slate-400"
-                                                        >
-                                                            No records match the selected filters.
-                                                        </td>
-                                                    </tr>
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    {totalPages > 1 && (
-                                        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-                                            <span>
-                                                Page {page} of {totalPages} ({previewRows.length} total rows)
-                                            </span>
-                                            <div className="flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    disabled={page <= 1}
-                                                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                                    className="rounded border px-2.5 py-1 disabled:opacity-40"
-                                                >
-                                                    Previous
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    disabled={page >= totalPages}
-                                                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                                                    className="rounded border px-2.5 py-1 disabled:opacity-40"
-                                                >
-                                                    Next
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
+                                    <DataTable
+                                        columns={Object.entries(preview.columns || {}).map(([colKey, label]) => ({
+                                            key: colKey,
+                                            label,
+                                        }))}
+                                        isEmpty={previewRows.length === 0}
+                                        emptyState={
+                                            <p className="text-center text-sm text-slate-400">
+                                                No records match the selected filters.
+                                            </p>
+                                        }
+                                        className="rounded-none border-0 shadow-none"
+                                    >
+                                        {previewRows.map((row, idx) => (
+                                            <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                                                {Object.keys(preview.columns || {}).map((colKey) => (
+                                                    <td key={colKey} className="px-3 py-2 text-slate-700 dark:text-slate-200">
+                                                        {row[colKey]}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </DataTable>
                                 </div>
                             )}
                         </div>
@@ -623,69 +582,58 @@ export default function ReportCenter({
                             )}
                         </div>
 
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead>
-                                    <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
-                                        <th className="px-3 py-2 w-14">S No.</th>
-                                        <th className="px-3 py-2">Report Name</th>
-                                        <th className="px-3 py-2">Format</th>
-                                        <th className="px-3 py-2">Rows</th>
-                                        <th className="px-3 py-2">Status</th>
-                                        <th className="px-3 py-2">Downloads</th>
-                                        <th className="px-3 py-2">Generated At</th>
-                                        <th className="px-3 py-2 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                                    {history.map((item, idx) => (
-                                        <tr key={item.id}>
-                                            <td className="px-3 py-2 text-xs font-semibold text-slate-500 tabular-nums">{idx + 1}</td>
-                                            <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">
-                                                {item.report_name}
-                                            </td>
-                                            <td className="px-3 py-2 uppercase">{item.format}</td>
-                                            <td className="px-3 py-2">{item.row_count}</td>
-                                            <td className="px-3 py-2">
-                                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                                                    {item.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-2">{item.download_count}</td>
-                                            <td className="px-3 py-2 text-xs text-slate-500">
-                                                {new Date(item.created_at).toLocaleString()}
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="inline-flex items-center gap-2">
-                                                    {item.status === 'completed' && (
-                                                        <a
-                                                            href={`/reports/history/${item.id}/download`}
-                                                            className="inline-flex items-center gap-1 rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
-                                                        >
-                                                            <Download className="h-3 w-3" /> Download
-                                                        </a>
-                                                    )}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => router.delete(`/reports/history/${item.id}`)}
-                                                        className="rounded p-1 text-rose-600 hover:bg-rose-50"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {history.length === 0 && (
-                                        <tr>
-                                            <td colSpan={8} className="py-8 text-center text-slate-400">
-                                                No generated reports yet.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <DataTable
+                            columns={[
+                                { key: 'report_name', label: 'Report Name' },
+                                { key: 'format', label: 'Format', filterable: true },
+                                { key: 'row_count', label: 'Rows' },
+                                { key: 'status', label: 'Status' },
+                                { key: 'download_count', label: 'Downloads' },
+                                { key: 'created_at', label: 'Generated At' },
+                                { key: 'actions', label: 'Actions', className: 'text-right' },
+                            ]}
+                            isEmpty={history.length === 0}
+                            emptyState={<p className="text-center text-slate-400">No generated reports yet.</p>}
+                            className="rounded-none border-0 shadow-none"
+                        >
+                            {history.map((item) => (
+                                <tr key={item.id} data-date={item.created_at ? String(item.created_at).slice(0, 10) : ''}>
+                                    <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">
+                                        {item.report_name}
+                                    </td>
+                                    <td className="px-3 py-2 uppercase">{item.format}</td>
+                                    <td className="px-3 py-2">{item.row_count}</td>
+                                    <td className="px-3 py-2">
+                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                                            {item.status}
+                                        </span>
+                                    </td>
+                                    <td className="px-3 py-2">{item.download_count}</td>
+                                    <td className="px-3 py-2 text-xs text-slate-500">
+                                        {new Date(item.created_at).toLocaleString()}
+                                    </td>
+                                    <td className="px-3 py-2 text-right">
+                                        <div className="inline-flex items-center gap-2">
+                                            {item.status === 'completed' && (
+                                                <a
+                                                    href={`/reports/history/${item.id}/download`}
+                                                    className="inline-flex items-center gap-1 rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+                                                >
+                                                    <Download className="h-3 w-3" /> Download
+                                                </a>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => router.delete(`/reports/history/${item.id}`)}
+                                                className="rounded p-1 text-rose-600 hover:bg-rose-50"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </DataTable>
                     </div>
                 )}
 

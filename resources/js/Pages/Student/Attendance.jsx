@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Calendar, CheckCircle2, ClipboardCheck, Clock, FileCheck2, XCircle } from 'lucide-react';
 import StudentLayout from '../../Layouts/StudentLayout';
+import DataTable from '../../Components/UI/DataTable';
 import StatusBadge from '../../Components/UI/StatusBadge';
 import AnimatedCounter from '../../Components/Dashboard/AnimatedCounter';
 import StudentEmptyState from '../../Components/Student/StudentEmptyState';
@@ -142,55 +143,43 @@ export default function StudentAttendance({ records = [], summary, filters }) {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-[#F8F7F2] text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 border-b border-stone-200 dark:border-slate-800/80">
-                            <tr>
-                                <th className="px-5 sm:px-6 py-3.5 w-14">S No.</th>
-                                <th className="px-5 sm:px-6 py-3.5">Date</th>
-                                <th className="px-5 sm:px-6 py-3.5">Status</th>
-                                <th className="px-5 sm:px-6 py-3.5">Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
-                            {records.length === 0 ? (
-                                <tr>
-                                    <td colSpan={4} className="p-6">
-                                        <StudentEmptyState
-                                            icon={ClipboardCheck}
-                                            title="No attendance records found."
-                                            description={
-                                                month
-                                                    ? 'Try clearing or selecting another month filter.'
-                                                    : 'Your daily attendance entries will appear here once recorded.'
-                                            }
-                                        />
-                                    </td>
-                                </tr>
-                            ) : (
-                                records.map((rec, idx) => (
-                                    <tr
-                                        key={rec.id}
-                                        className="hover:bg-amber-50/25 transition-colors"
-                                    >
-                                        <td className="px-5 sm:px-6 py-3.5 text-xs font-semibold text-[#6B7280] dark:text-slate-400 tabular-nums whitespace-nowrap">
-                                            {idx + 1}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white whitespace-nowrap">
-                                            {rec.attendance_date}
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
-                                            <StatusBadge status={rec.status} />
-                                        </td>
-                                        <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] dark:text-slate-400">
-                                            {rec.remarks || '—'}
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <DataTable
+                    columns={[
+                        { key: 'date', label: 'Date' },
+                        { key: 'status', label: 'Status' },
+                        { key: 'remarks', label: 'Remarks' },
+                    ]}
+                    isEmpty={records.length === 0}
+                    emptyState={
+                        <StudentEmptyState
+                            icon={ClipboardCheck}
+                            title="No attendance records found."
+                            description={
+                                month
+                                    ? 'Try clearing or selecting another month filter.'
+                                    : 'Your daily attendance entries will appear here once recorded.'
+                            }
+                        />
+                    }
+                    className="rounded-none border-0 shadow-none"
+                >
+                    {records.map((rec) => (
+                        <tr
+                            key={rec.id}
+                            className="hover:bg-amber-50/25 transition-colors"
+                        >
+                            <td className="px-5 sm:px-6 py-3.5 font-semibold text-[#1F2937] dark:text-white whitespace-nowrap">
+                                {rec.attendance_date}
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
+                                <StatusBadge status={rec.status} />
+                            </td>
+                            <td className="px-5 sm:px-6 py-3.5 text-[#6B7280] dark:text-slate-400">
+                                {rec.remarks || '—'}
+                            </td>
+                        </tr>
+                    ))}
+                </DataTable>
             </section>
         </StudentLayout>
     );
